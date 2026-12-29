@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      check_login:
+        description: Open Google sign-in in a blank profile, stopping before credentials
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -49,7 +55,31 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.publish.outputs.page_url }}
     steps:
       - name: Deploy GitHub Pages
         id: publish
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify-deployment:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the live catalogue in a fresh browser
+        working-directory: kino-sssr-project/kino-sssr
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          CHECK_LOGIN: ${{ inputs.check_login }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check/bin/pip" install --disable-pip-version-check playwright==1.58.0
+          options=()
+          if [ "$CHECK_LOGIN" = true ]; then options+=(--check-login); fi
+          "$RUNNER_TEMP/check/bin/python" -u tests/live_pages.py "$PAGE_URL" "${options[@]}"

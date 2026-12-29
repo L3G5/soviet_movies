@@ -61,3 +61,5 @@ python3 tests/check_cards.py build/open.html
 ```
 
 The library test runs on a temporary loopback subpath. It covers desktop and touch interaction, mock Google endpoints, and a reload after the HTTP server shuts down. Use `--browser firefox` or `--browser webkit` for other installed engines. The private data owner can add `--pack build/personal.kino` and pass `dist/index.html` to the card checker. The integration tests use temporary browser profiles and no account credentials.
+
+A final read-only Pages job runs `tests/live_pages.py` in a fresh browser. It checks the production URL, app-data requests, mobile layout, offline cache, and that default use makes no third-party requests. Run the Pages workflow manually with `check_login` selected to also open the public Google sign-in form. It stops before credentials. Consent, account permissions, and actual Drive access still require a human test.
