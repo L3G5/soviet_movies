@@ -142,12 +142,17 @@ function corrected(raw) {
   }
   return row;
 }
+function hasFragment(r, key) {
+  return /(…|\.\.\.)$/.test(r[key]?.trim() || '') && !r.recovery?.[key] && !r.verified_endings?.includes(key);
+}
 function indexCore(raw, pos) {
   const r = { ...raw };
   if (r.sources) {
     r.src = [...new Set(r.sources.map((x) => x.s))];
     r.v = r.videos?.[0]?.id;
     r.hasPlot = !!(r.announcement || r.synopsis || r.intro || r.synopsis_en);
+    r.fragment = ['synopsis', 'announcement', 'intro', 'synopsis_en'].some((k) => hasFragment(r, k));
+    r.alternative = Object.values(r.recovery || {}).some((p) => p.method === 'alternative');
     r.lit = !!(r.adaptation || r.works?.length);
   }
   const d = { ...r, raw: r, pos, b: Math.floor(pos / CONFIG.blockSize), k: pos % CONFIG.blockSize, search: {} };
@@ -185,6 +190,8 @@ function updateCore(d) {
     watch: r.watch,
     lit: r.lit,
     plot: r.hasPlot || r.synopsis,
+    fragment: r.fragment,
+    alternative: r.alternative,
     att: r.audience_millions,
     silent: /немо|немы/i.test(r.sound || ''),
     short: r.short,
@@ -222,6 +229,9 @@ function indexExtra(d, r) {
   );
   d.search.book = z('adaptation', 'works', 'work_hint', 'authors');
   d.basePlot = z('synopsis', 'announcement', 'intro', 'synopsis_en', 'slogan', 'tags', 'tags_en', 'settings');
+  const patch = r.recovery?.synopsis;
+  const original = r.originalExcerpt || (patch?.method === 'alternative' && patch.original);
+  if (original) d.basePlot += ' ' + words(original);
   d.search.plot = movie(d.id)['fix.synopsis'] ? words(movie(d.id)['fix.synopsis']) : d.basePlot;
   d.extraWords = z('locations', 'technique', 'catalogue', 'awards');
   d.search.other += ' ' + d.extraWords;

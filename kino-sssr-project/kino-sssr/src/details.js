@@ -273,9 +273,9 @@ function prose(r, key, src) {
         : key === 'announcement'
           ? 'Аннотация'
           : 'Сюжет';
-  const clipped = /(…|\.\.\.)$/.test(text.trim()) && !patch && !r.verified_endings?.includes(key);
+  const clipped = !custom && hasFragment(r, key);
   const by = custom ? 'Моя правка' : link ? A(link, E(label(source)) + ' ↗', 'note') : '';
-  const note = patch?.method === 'alternative' ? 'Другое описание · ' : clipped ? 'Фрагмент · ' : '';
+  const note = !custom && patch?.method === 'alternative' ? 'Другое описание · ' : clipped ? 'Фрагмент · ' : '';
   const credits =
     '<div class="note">' +
     note +

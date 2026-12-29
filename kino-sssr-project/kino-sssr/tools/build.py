@@ -164,7 +164,13 @@ def core_record(r):
     row["src"] = list(dict.fromkeys(u["s"] for u in r["sources"]))
     if r.get("videos"):
         row["v"] = r["videos"][0].get("id")
-    row["hasPlot"] = any(r.get(k) for k in ("synopsis", "announcement", "intro", "synopsis_en"))
+    plots = ("synopsis", "announcement", "intro", "synopsis_en")
+    row["hasPlot"] = any(r.get(k) for k in plots)
+    if any((r.get(k) or "").strip().endswith(("...", "…")) and k not in r.get("recovery", {})
+           and k not in r.get("verified_endings", []) for k in plots):
+        row["fragment"] = True
+    if any(patch["method"] == "alternative" for patch in r.get("recovery", {}).values()):
+        row["alternative"] = True
     if r.get("adaptation") or r.get("works"):
         row["lit"] = True
     return row
@@ -241,7 +247,14 @@ def site_files(rows, public):
         files[name] = data
         return name
     blocks = [put(rows[n:n + BLOCK_SIZE]) for n in range(0, len(rows), BLOCK_SIZE)]
-    extra = put([{k: r[k] for k in EXTRA_KEYS if k in r} for r in rows])
+    extra_records = []
+    for r in rows:
+        item = {k: r[k] for k in EXTRA_KEYS if k in r}
+        patch = r.get("recovery", {}).get("synopsis", {})
+        if patch.get("method") == "alternative":
+            item["originalExcerpt"] = patch["original"]
+        extra_records.append(item)
+    extra = put(extra_records)
     files["index.html"] = render_page(rows, blocks, public, extra)
     repository = json.loads((SRC / "config.json").read_text(encoding="utf-8"))["repository"]
     files["privacy.html"] = render((SRC / "privacy.html").read_text(encoding="utf-8"),

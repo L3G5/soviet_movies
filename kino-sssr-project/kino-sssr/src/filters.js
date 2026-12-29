@@ -19,6 +19,8 @@ const flags = {
   watch: 'Просмотр на Мосфильме',
   lit: 'Литературная основа',
   plot: 'Аннотация или сюжет',
+  fragment: 'Неполное описание',
+  alternative: 'Альтернативное описание',
   att: 'Посещаемость',
   silent: 'Немое кино',
   short: 'Короткий метр',
@@ -99,8 +101,11 @@ function choices() {
     .map((v) => box('kind', v, v))
     .join('');
   $('has').innerHTML = Object.entries(flags)
-    .filter(([v]) => db.some((d) => d.flags.includes(v)))
-    .map(([k, t]) => box('has', k, t))
+    .map(([k, t]) =>
+      db.some((d) => d.flags.includes(k))
+        ? box('has', k, t)
+        : '<input hidden type="checkbox" name="has" value="' + k + '">'
+    )
     .join('');
   for (const [id, [name, , group]] of Object.entries(facetSpec)) {
     $(group + 'Facets').insertAdjacentHTML(
@@ -305,6 +310,19 @@ function applyQuery(raw = {}, run = true) {
   const state = prepareSavedQuery(raw);
   for (const id of formKeys) $(id).value = state[id];
   for (const id of boolKeys) $(id).checked = state[id];
+  // Keep missing types as active chips when loading a preset from another
+  // edition. Dropping a condition could silently select the whole catalogue.
+  for (const cb of $$('#kinds input[hidden]')) cb.remove();
+  const known = new Set($$('#kinds input').map((cb) => cb.value));
+  for (const kind of state.kind)
+    if (!known.has(kind)) {
+      const cb = document.createElement('input');
+      cb.hidden = true;
+      cb.type = 'checkbox';
+      cb.name = 'kind';
+      cb.value = kind;
+      $('kinds').append(cb);
+    }
   for (const group of ['kind', 'has'])
     for (const cb of $$('input[name="' + group + '"]')) cb.checked = state[group].includes(cb.value);
   facets = state.facets;
@@ -418,7 +436,8 @@ function filter(resetPage = true) {
   }
   if (resetPage || !rows.some((d) => d.id === cursor)) cursor = rows[0]?.id ?? null;
   $$('input[name=kind]').forEach(
-    (cb) => (cb.parentNode.querySelector('small').textContent = N(kinds.get(cb.value) || 0))
+    (cb) =>
+      cb.closest('label') && (cb.parentNode.querySelector('small').textContent = N(kinds.get(cb.value) || 0))
   );
   const savedOnly = !!facets.folder?.include.includes('saved');
   $('viewSaved').classList.toggle('on', savedOnly);

@@ -142,3 +142,65 @@ test('malformed backups, invalid dates and unknown properties fail before mutati
   broken.clock.a = 0;
   assert.throws(() => L.unpack(broken));
 });
+
+test('keep both IDs for identical independent writes until both have been observed', () => {
+  const a = L.blank(),
+    b = L.blank(),
+    c = L.blank();
+  L.commit(a, { [note]: 'А' }, 'a', 100);
+  L.commit(b, { [note]: 'А' }, 'b', 200);
+  L.commit(c, { [note]: 'А' }, 'c', 300);
+  const joined = copy(L.merge([a, b, c]).proposed);
+  assert.deepEqual(joined, L.merge([c, L.merge([b, a]).proposed]).proposed);
+  // A change that observed only b and c still races with a.
+  const partial = L.merge([b, c]).proposed;
+  L.commit(partial, { [note]: 'Б' }, 'b', 400);
+  const plan = L.merge([joined, partial]);
+  assert.deepEqual(
+    plan.conflicts.map((x) => x.key),
+    [note]
+  );
+  const decided = L.resolve(plan, { [note]: 'Б' }, 'a');
+  assert.deepEqual(L.merge([decided, a, b, c, partial, joined]).proposed, decided);
+  assert.equal(L.merge([decided, a, b, c, partial, joined]).conflicts.length, 0);
+  const damaged = JSON.parse(L.pack(joined));
+  damaged.also[0][3].push('movie:747:rating');
+  assert.throws(() => L.unpack(damaged));
+});
+
+test('reconcile six active replicas and stale backups without losing an independent edit', () => {
+  let seed = 71;
+  const rand = (n) => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) % n;
+  const fields = [note, 'movie:747:review', 'movie:1876:note'];
+  // A larger deterministic stress pass can be run with KINO_MERGE_TRIALS=800.
+  const trials = Number(process.env.KINO_MERGE_TRIALS || 30);
+  for (let trial = 0; trial < trials; trial++) {
+    const docs = Array.from({ length: 6 }, () => L.blank()),
+      archive = [];
+    for (let n = 0; n < 240; n++) {
+      const i = rand(6),
+        actor = 'act' + i,
+        d = docs[i];
+      if (rand(11) < 5) L.commit(d, { [fields[rand(3)]]: ['a', 'b', null, 'c'][rand(4)] }, actor, n + 1);
+      else {
+        const inputs = [d, docs[rand(6)], docs[rand(6)]];
+        if (archive.length && rand(3) === 0) inputs.push(archive[rand(archive.length)]);
+        const plan = L.merge(inputs);
+        const decisions = Object.fromEntries(
+          plan.conflicts.map((c) => [c.key, c.options[rand(c.options.length)].value])
+        );
+        docs[i] = L.resolve(plan, decisions, actor, n + 1);
+        if (rand(5) === 0) archive.push(copy(docs[i]));
+      }
+    }
+    const final = L.merge(docs);
+    const resolved = L.resolve(
+      final,
+      Object.fromEntries(final.conflicts.map((c) => [c.key, c.options[0].value])),
+      'end'
+    );
+    const merged = L.merge([copy(resolved), ...docs, ...archive]);
+    assert.deepEqual(merged.conflicts, []);
+    assert.deepEqual(merged.proposed, resolved);
+  }
+});

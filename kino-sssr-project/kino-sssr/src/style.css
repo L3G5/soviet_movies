@@ -1037,7 +1037,7 @@ footer #edition {
 }
 /* The list and film are independently usable. The only overlay is for filters or a dialog. */
 .split-view .workspace {
-  grid-template-columns: minmax(0, 1fr) 16px var(--split);
+  grid-template-columns: minmax(0, 1fr) 16px clamp(307px, var(--split), 100% - 322px);
   gap: 0;
 }
 #separator {

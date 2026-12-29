@@ -114,6 +114,13 @@ def search_and_library(browser, url):
     L = page.locator
     press = page.keyboard.press
     expect(L("#numSaved")).to_have_text("1")
+    # A preset containing a film type or source flag from a different
+    # edition must not silently turn into an unrestricted search.
+    page.evaluate("applyQuery({kind:['Missing film type']})")
+    expect(L("#films tr")).to_have_count(0)
+    page.evaluate("applyQuery({has:['att']})")
+    expect(L("#films tr")).to_have_count(0)
+    page.evaluate("reset()")
     press("/")
     expect(L("#q")).to_be_focused()
     L("#q").fill("Люб")
@@ -274,6 +281,33 @@ def search_and_library(browser, url):
     mobile.context.close()
     print("PASS  Multi-select faceting, presets, selection, folders, diary, keyboard, columns, backups and touch", flush=True)
 
+
+
+def tab_test(browser, url):
+    first, errors = launch(browser, url)
+    second = first.context.new_page()
+    second.on("pageerror", lambda error: errors.append(str(error)))
+    second.goto(url)
+    ready(second)
+    first.evaluate("edit({'movie:747:rating':6})")
+    second.wait_for_function("movie(747).rating===6")
+    second.evaluate("edit({'movie:747:watched':'2017-07-25'})")
+    first.wait_for_function("movie(747).watched==='2017-07-25'")
+    # A focused form postpones receipt of an update from another tab.
+    for p in (first, second):
+        p.locator("#q").focus()
+    first.evaluate("edit({'movie:747:note':'Первая'})")
+    second.evaluate("edit({'movie:747:note':'Вторая'})")
+    first.locator("#q").blur()
+    first.wait_for_function('dialogType==="merge"')
+    first.locator('#custom-0').fill("Общий текст")
+    first.locator('#mergeForm .dark').click()
+    second.locator("#q").blur()
+    second.wait_for_function("movie(747).note==='Общий текст'")
+    assert movie(first) == movie(second) == {"rating": 6, "watched": "2017-07-25", "note": "Общий текст"}
+    assert not errors, errors
+    first.context.close()
+    print("PASS  Cross-tab propagation and conflict resolution", flush=True)
 
 
 class FakeDrive:
@@ -510,13 +544,15 @@ def main():
     arg.add_argument("--pack", type=Path)
     arg.add_argument("--browser", choices=["chromium", "webkit", "firefox"], default="chromium")
     arg.add_argument("--executable")
-    arg.add_argument("--only", choices=["library", "sync", "offline"])
+    arg.add_argument("--only", choices=["library", "sync", "offline", "tabs"])
     args = arg.parse_args()
     with sync_playwright() as p, served(args.site) as url:
         browser = getattr(p, args.browser).launch(executable_path=args.executable)
         try:
             if not args.only or args.only == "library":
                 search_and_library(browser, url)
+            if not args.only or args.only == "tabs":
+                tab_test(browser, url)
             if not args.only or args.only == "sync":
                 drive_test(browser, url)
             if not args.only or args.only == "offline":
