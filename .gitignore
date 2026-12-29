@@ -1,0 +1,24 @@
+# Private handoff and local data
+*.zip
+*.kino
+*.sqlite
+*.sqlite-*
+*.db
+kino-library-*.json
+data/
+cache/
+tasks/
+.env
+.env.*
+*.pem
+
+# Generated outputs, tests and environments
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.venv/
+node_modules/
+.DS_Store

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Кино СССР · Фильмотека 1918–1991</title>
+<meta name="theme-color" content="#f8f6f0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Кино СССР. Поиск советских фильмов за 1918–1991 годы, фильмографии, подборки и личный дневник просмотров.">
+@@MANIFEST@@
+<style>
+@@FONTS@@@@STYLE@@</style></head><body>
+<svg class="def" aria-hidden="true"><defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.2"/><path d="m15.5 15.5 6 6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6m0-10v.8"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3.5Q5 3 6 3h12q1 0 1 1v17l-7-4.6L5 21Z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+<symbol id="i-random" viewBox="0 0 24 24"><path d="M3 6h3c5 0 6 12 11 12h4m-3 3 3-3-3-3M3 18h3c2 0 2.5-1.5 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 4c10 0 11 .4 11 8s-1 8-11 8S1 19.6 1 12 2 4 12 4Zm-2.5 4.2v7.6l6.8-3.8Z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-diary" viewBox="0 0 24 24"><path d="M5 3h15v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-2 14h17M7 8h9M7 11h5"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-1-10 6.5 6.5 0 0 1 12.7 1A4.6 4.6 0 0 1 18 18H7Z"/></symbol>
+<symbol id="i-columns" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM9 4v16M15 4v16"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+<symbol id="i-watch" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M4 14v6h6M14 20h6v-6"/></symbol>
+<symbol id="i-collapse" viewBox="0 0 24 24"><path d="M10 4v6H4M14 4v6h6M4 14h6v6M14 20v-6h6"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="m10 14 4-4m-7 2-2 2a4 4 0 0 0 5 6l4-4a4 4 0 0 0 1-4m2 0 2-2a4 4 0 0 0-5-6l-4 4a4 4 0 0 0-1 4"/></symbol>
+<symbol id="i-presets" viewBox="0 0 24 24"><path d="M4 5h16M4 12h10M4 19h7M20 13v8M16 17h8"/></symbol>
+<symbol id="i-compare" viewBox="0 0 24 24"><path d="M2 5h8v14H2zM14 5h8v14h-8z"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16 12-12 4 4-12 12H4v-4ZM13 7l4 4M4 20h16"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 10h18M3 15h18M10 4v16"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M5 11v2M12 11v2M19 11v2"/></symbol>
+<symbol id="i-bookmarkadd" viewBox="0 0 24 24"><path d="M5 4h10v8m0 5v4l-5-4-5 4V4m14 0v8m-4-4h8"/></symbol>
+</defs></svg>
+<main id="main">
+<header><div class="mark"><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="currentColor"><circle cx="29" cy="29" r="27"/><path d="M29 51h31v5H29z"/></g><g fill="var(--paper)"><circle cx="29" cy="13" r="6.8"/><circle cx="44.2" cy="24" r="6.8"/><circle cx="38.4" cy="42" r="6.8"/><circle cx="19.6" cy="42" r="6.8"/><circle cx="13.8" cy="24" r="6.8"/></g><circle cx="29" cy="29" r="5" fill="var(--red)"/></svg><h1>КИНО <span>СССР</span></h1><div class="years">Фильмотека<b>1918 — 1991</b></div></div>
+<nav aria-label="Фильмотека">
+  <button id="viewSaved" aria-label="Избранное" title="Избранное"><svg><use href="#i-save"/></svg><span>Избранное</span><b id="numSaved">0</b></button>
+  <button id="foldersBtn" aria-label="Мои папки" title="Мои папки"><svg><use href="#i-folder"/></svg><span>Папки</span></button>
+  <button id="presetsBtn" aria-label="Сохранённые поиски" title="Сохранённые поиски"><svg><use href="#i-presets"/></svg><span>Поиски</span></button>
+  <button id="diaryBtn" aria-label="Дневник просмотров" title="Дневник просмотров"><svg><use href="#i-diary"/></svg><span>Дневник</span></button>
+  <button id="syncBtn" aria-label="Библиотека и синхронизация" title="Библиотека и синхронизация"><svg><use href="#i-cloud"/></svg><span id="syncStatus">На устройстве</span></button>
+  <button id="about" aria-label="Справка" title="Справка и клавиши (?)"><svg><use href="#i-help"/></svg></button>
+</nav>
+</header>
+<div id="loading" role="status">Открываем фильмотеку…<noscript>Для работы каталога нужен JavaScript.</noscript></div>
+<div id="app" hidden>
+  <div id="warning" role="alert" hidden></div>
+  <div id="finder">
+    <div class="search-line">
+      <div class="search">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" aria-label="Поиск" id="q" placeholder="Название, режиссёр, актёр, сюжет или книга" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+        <select id="where" aria-label="Где искать">
+          <option value="all">Все поля</option><option value="title">Название</option><option value="director">Режиссёр</option><option value="cast">Актёры и роли</option><option value="composer">Композитор</option><option value="writer">Сценарист</option><option value="team">Съёмочная группа</option><option value="book">Литература</option><option value="plot">Сюжет</option><option value="studio">Студия</option><option value="personal">Заметки и отзывы</option>
+        </select>
+      </div>
+      <button id="saveSearch" class="btn" aria-label="Сохранить поиск" title="Сохранить поиск"><svg><use href="#i-bookmarkadd"/></svg><span>Сохранить поиск</span></button>
+      <button id="share" class="btn" aria-label="Поделиться поиском" title="Скопировать ссылку на поиск"><svg><use href="#i-link"/></svg></button>
+    </div>
+    <section class="timewrap" aria-label="Годы">
+      <div class="bounds"><select id="whichYear" aria-label="Какая дата"><option value="year">Год каталога</option><option value="release_year">Год выхода</option><option value="production">Год производства</option><option value="finish">Год завершения</option><option value="distribution_year">Прокат в СССР</option></select><input id="from" aria-label="Начальный год" inputmode="numeric" maxlength="4" value="1918"><span>—</span><input id="to" aria-label="Конечный год" inputmode="numeric" maxlength="4" value="1991"></div>
+      <div class="graph"><div class="plot" id="plot" aria-label="Число карточек по годам. Нажмите на столбец или выделите период."></div><div class="ticks" id="ticks"></div><div id="tip" hidden></div></div>
+    </section>
+  </div>
+  <div id="workspace" class="workspace">
+    <aside class="panel" id="filters" aria-label="Фильтры">
+      <div class="thead"><strong>Фильтры</strong><button class="reset" id="reset">Сбросить всё</button><button id="closeFilters" aria-label="Закрыть фильтры" class="mOnly"><svg><use href="#i-x"/></svg></button></div>
+      <div class="set personalFilter">
+        <label class="field"><span>Просмотр</span><select id="status"><option value="">Все фильмы</option><option value="unseen">Не смотрел</option><option value="seen">Просмотрено</option></select></label>
+        <div id="personalFacets"></div>
+        <details class="nested"><summary>Мои оценки и записи</summary>
+          <label class="field"><span>Моя оценка</span><select id="myRating"><option value="">Любая</option><option value="none">Без оценки</option></select></label>
+          <label class="check"><input type="checkbox" id="hasReview">С отзывом</label>
+          <label class="check"><input type="checkbox" id="hasNote">С заметкой</label>
+          <label class="check"><input type="checkbox" id="hasFix">С моими правками</label>
+          <label class="field"><span>Смотрел с</span><input type="date" id="seenFrom"></label>
+          <label class="field"><span>по</span><input type="date" id="seenTo"></label>
+        </details>
+      </div>
+      <div class="set" id="mainFacets"></div>
+      <details class="set" open><summary>Вид фильма</summary><div id="kinds"></div></details>
+      <details class="set"><summary>Авторы и актёры</summary><div id="personFacets"></div></details>
+      <details class="set" open><summary>О фильме</summary>
+        <div id="otherFacets"></div>
+        <div class="field"><span>Хронометраж, мин</span><div class="pair"><input id="min" type="number" aria-label="Минимальная длительность" min="0" placeholder="от"><span>—</span><input id="max" type="number" aria-label="Максимальная длительность" min="0" placeholder="до"></div></div>
+      </details>
+      <details class="set"><summary>В карточке</summary><div id="has"></div></details>
+      <details class="set" open><summary>Поиск и источники</summary>
+        <label class="check"><input type="checkbox" id="fuzzy">Словоформы и опечатки</label>
+        <label class="field" id="scopeField"><span>Состав каталога</span><select id="scope"><option value="normal">Основной и ранний</option><option value="main">Основной с 1922 г.</option><option value="early">Ранние постановки</option><option value="review">Требуют проверки</option><option value="all">Все разделы</option></select></label>
+        <div id="sourceFacets"></div>
+      </details>
+      <div class="mobileDone mOnly"><button class="dark" id="showResults">Показать</button></div>
+    </aside>
+    <section class="panel" id="results">
+      <div class="thead">
+        <div class="count" id="count" aria-live="polite"></div>
+        <div class="toolbar">
+          <button class="btn" id="filtersBtn" aria-label="Фильтры" title="Фильтры"><svg><use href="#i-filter"/></svg><span>Фильтры</span></button>
+          <select id="sort" aria-label="Сортировка">
+            <option value="best">По релевантности</option><option value="asc">Сначала ранние</option><option value="desc">Сначала поздние</option><option value="name">По алфавиту</option><option value="nameDesc">От Я до А</option><option value="long">Сначала длинные</option><option value="short">Сначала короткие</option><option value="personal">Моя оценка</option><option value="recent">Недавно смотрел</option><option value="audience">По посещаемости</option><option value="rating">По оценке КП</option><option value="sources">По числу источников</option>
+          </select>
+          <button id="columnsBtn" title="Настроить столбцы" aria-label="Столбцы" class="btn"><svg><use href="#i-columns"/></svg><span>Столбцы</span></button>
+          <button id="shuffle" title="Случайный фильм из выборки" aria-label="Случайный фильм" class="btn"><svg><use href="#i-random"/></svg></button>
+          <button id="export" title="Импорт и экспорт" aria-label="Импорт и экспорт" class="btn"><svg><use href="#i-download"/></svg></button>
+          <div id="options" class="export" hidden>
+            <button data-dl="csv">Таблица CSV</button><button data-dl="json">Полные карточки JSON</button>
+            <button id="backupBtn">Сохранить библиотеку</button><button id="importBtn">Загрузить библиотеку или список</button>
+          </div>
+        </div>
+      </div>
+      <div id="tags"></div>
+      <div id="progress" role="status" hidden></div>
+      <div id="bulk" hidden></div>
+      <div id="tableWrap">
+        <table class="list" aria-label="Карточки фильмов"><thead id="columnsHead"></thead><tbody id="films"></tbody></table>
+      </div>
+      <div id="none" class="nofilms" hidden><h2>Ничего не найдено</h2><p>Измените запрос или уберите один из фильтров.</p><button class="clear">Сбросить всё</button></div>
+      <div id="pager" class="pager" aria-label="Страницы"></div>
+    </section>
+    <div id="separator" role="separator" tabindex="0" aria-label="Ширина карточки" aria-orientation="vertical" aria-valuemin="28" aria-valuemax="68" aria-valuenow="44" hidden></div>
+    <article id="sheet" class="sheet" aria-label="Карточка фильма" hidden></article>
+  </div>
+  <footer>
+    <span id="edition"></span>
+    <button id="themeBtn"><svg><use href="#i-moon"/></svg><span>Тема</span></button>
+    <button id="sources">Источники и методика ↗</button>
+    <button data-privacy>Конфиденциальность</button>
+    <a id="repo" rel="noopener noreferrer" target="_blank">GitHub ↗</a>
+  </footer>
+</div>
+</main>
+<div id="veil" class="overlay" hidden></div>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div id="dialogBar" class="sheetbar"><h2 id="dialogTitle"></h2><span class="spacer"></span><button class="dialog-close" aria-label="Закрыть"><svg><use href="#i-x"/></svg></button></div><div id="dialogBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" accept=".json,application/json" id="import" hidden>
+<input type="file" accept=".kino,application/gzip" id="packInput" hidden>
+<script>@@FFLATE@@</script>
+<script>
+const BLOCKS=@@BLOCKS@@, META=@@META@@, KEYS=@@KEYS@@;
+const CONFIG=@@CONFIG@@, CORE=@@CORE@@;
+@@APP@@
+</script></body></html>
+<!--
+@@LICENSES@@
+-->

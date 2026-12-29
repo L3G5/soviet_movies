@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+build/
+cache/
+dist/
+.DS_Store
+# Private research data and personal output
+data/
+SHA256SUMS.txt
+*.kino
+kino-library-*.json
+*.sqlite*
+*.zip
