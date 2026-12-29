@@ -47,6 +47,7 @@ const formKeys = [
 const boolKeys = ['hasNote', 'hasReview', 'hasFix', 'fuzzy'];
 const checked = (name) => $$('input[name="' + name + '"]:checked').map((c) => c.value);
 const defaults = () => ({
+  catalogue: catalogueMode,
   q: '',
   where: 'all',
   whichYear: 'year',
@@ -58,7 +59,7 @@ const defaults = () => ({
   seenTo: '',
   min: '',
   max: '',
-  scope: 'normal',
+  scope: defaultScope,
   sort: 'best',
   hasNote: false,
   hasReview: false,
@@ -272,7 +273,7 @@ function toggleFacet(v, exclude) {
   $(id).focus({ preventScroll: true });
 }
 function captureQuery() {
-  const state = {};
+  const state = { catalogue: catalogueMode };
   for (const id of formKeys) state[id] = V(id);
   for (const id of boolKeys) state[id] = $(id).checked;
   state.kind = checked('kind');
@@ -282,6 +283,8 @@ function captureQuery() {
 }
 function prepareSavedQuery(raw) {
   const state = defaults();
+  if (combined() && ['open', 'expanded'].includes(raw?.catalogue)) state.catalogue = raw.catalogue;
+  if (combined() && raw?.scope === 'review') state.catalogue = 'expanded';
   for (const id of formKeys)
     if (typeof raw?.[id] === 'string') {
       if ($(id).tagName === 'SELECT' && ![...$(id).options].some((o) => o.value === raw[id])) continue;
@@ -308,6 +311,7 @@ function applyQuery(raw = {}, run = true) {
   clearTimeout(filterTimer);
   closeFacet();
   const state = prepareSavedQuery(raw);
+  setCatalogue(state.catalogue);
   for (const id of formKeys) $(id).value = state[id];
   for (const id of boolKeys) $(id).checked = state[id];
   // Keep missing types as active chips when loading a preset from another
@@ -348,6 +352,7 @@ function context(state, q, ignore = null) {
   return { s: state, q, tests: Object.entries(state.facets).filter(([name]) => name !== ignore) };
 }
 function scoreRow(d, { s, q, tests }) {
+  if (!withinCatalogue(d)) return -1;
   if (s.scope !== 'all' && (s.scope === 'normal' ? d.scope === 'review' : d.scope !== s.scope)) return -1;
   if ((s.min || s.max) && (!d.duration || (s.min && d.duration < +s.min) || (s.max && d.duration > +s.max)))
     return -1;
@@ -413,6 +418,8 @@ function filter(resetPage = true) {
   const orders = {
     best: (a, b) =>
       b.rank - a.rank ||
+      Number(a.scope === 'review') - Number(b.scope === 'review') ||
+      Number(!!a.index_card) - Number(!!b.index_card) ||
       (b.kp_votes || 0) - (a.kp_votes || 0) ||
       b.source_count - a.source_count ||
       Number(!!b.v) - Number(!!a.v) ||
@@ -444,8 +451,12 @@ function filter(resetPage = true) {
   $('viewSaved').setAttribute('aria-pressed', String(savedOnly));
   $('numSaved').textContent = N(lib.folders.get('saved').ids.size);
   $('shuffle').disabled = !rows.length;
-  $('count').innerHTML = '<b>' + N(rows.length) + '</b> ' + num(rows.length, 'фильм', 'фильма', 'фильмов');
+  const noun = includesCandidates()
+    ? num(rows.length, 'карточка', 'карточки', 'карточек')
+    : num(rows.length, 'фильм', 'фильма', 'фильмов');
+  $('count').innerHTML = '<b>' + N(rows.length) + '</b> ' + noun;
   $('showResults').textContent = 'Показать · ' + N(rows.length);
+  catalogueSummary();
   $('reset').disabled = L.equal(state, defaults());
   tags(state, missing);
   timeline(...bounds);

@@ -7,6 +7,7 @@ The site is a static application. Python assembles browser-ready assets and has 
 | File under `src/` | Responsibility |
 |---|---|
 | `index.html`, `style.css`, `fonts.css` | Russian controls, responsive table, split and reading views, themes, local fonts |
+| `catalogues.js` | Public catalogue selection, candidate visibility and local pack activation |
 | `app.js` | Bootstrap, core and extended indexes, lazy card decoding, local persistence |
 | `search.js`, `filters.js` | Matching, ranking, normalized selectors, date bounds and year histogram |
 | `results.js`, `details.js` | Table layouts, selection, film view, writing, corrections, comparison, filmography |
@@ -15,7 +16,7 @@ The site is a static application. Python assembles browser-ready assets and has 
 | `events.js` | Input, keyboard, drag and resize handling, startup |
 | `worker.js`, `privacy.html` | Cache of this build's static assets and the standalone privacy notice |
 
-`tools/build.py` controls the script order. Templates use double-at placeholders filled exactly once. Keep data out of executable markup. Both editions use the same code. A lightweight compressed index starts the first search, a second index adds roles, books and descriptions, and full records are decoded in groups of 200. The single-file build embeds everything. The served version fetches hashed chunks and caches only the generated same-origin file list inside the worker scope.
+`tools/build.py` controls the script order. Templates use double-at placeholders filled exactly once. Keep data out of executable markup. All editions use the same code. A lightweight compressed index starts the first search, a second index adds roles, books and descriptions, and full records are decoded in groups of 200. The single-file build embeds everything. The served version fetches hashed chunks and caches only the generated same-origin file list inside the worker scope.
 
 ## Library and sync
 
@@ -31,6 +32,8 @@ The app lists its own named snapshots in `appDataFolder`. A write creates a new 
 
 Preserve integer IDs across versions and editions. Never reuse a removed ID for another film. The public snapshot is UTF-8 JSON Lines compressed with gzip. Use `tools/public_catalog.py` for allowed fields and source validation. `tools/build.py --public` depends only on the open snapshot, code and bundled assets. Review any added claims and their licences before updating the snapshot. Keep the links to the authors, original items and exact article revisions.
 
+The Pages workflow uses `--expanded`. This includes the open snapshot and [a separate index](extended/NOTICE.md) from `extended/additions.jsonl.gz`. The two sets must have disjoint IDs. The loader validates the allowed fields, title and year references, source URL families, and candidate labels. The switch limits the search, filters and filmographies to the chosen catalogue while retaining stable block offsets. A local .kino file stays in IndexedDB when an embedded catalogue is active. The personal library and the source file are stored separately.
+
 The optional private research workflow uses `data/kino-sssr.jsonl`, `data/review.jsonl` and `data/evidence.jsonl`. The evidence file contains pairs of an ID and the historical source record. Keep the evidence unchanged when editing the summary. The source SQLite database can stay untouched. Rebuild the derived copy in `build/`. Extend `tools/schema.sql` when adding new projected fields.
 
 The description recovery step is independent of normal builds. Only run it with your private inputs and caches present. It writes a new overlay using the available evidence. It can produce fewer matches if a cache is missing.
@@ -38,15 +41,17 @@ The description recovery step is independent of normal builds. Only run it with 
 1. `python3 tools/wiki_revisions.py --all-plots` reports missing revisions. To download those revisions from Wikimedia, add `--fetch --contact` followed by a public contact URL. The tool requests the stored revision IDs.
 2. Optional `tools/recovery_sources.py` inputs include `--kp` with the locally held opex792 consolidated JSONL gzip release and `--tm` with the asaniczka TMDB movies CSV ZIP. It retains a filtered private extract. Only use opt-in page retrieval where the source allows it. The cache tools respect robots directives and rate limits. No page or extract is copied into the public snapshot.
 3. Run `uv run --no-project --with mwparserfromhell --with beautifulsoup4 python tools/recover.py`. Inspect `build/recovery-report.json` and `build/review-descriptions.jsonl`. The latter includes both unresolved excerpts and separately attributed alternatives. Verified revisions, matched continuations, alternatives, original punctuation and extra plots are tracked separately. Review any questionable matches manually.
-4. The personal build applies a patch only while the original value still matches. For a new open snapshot, `python3 tools/public_catalog.py` joins only Wikidata, Russian Wikipedia and early-list claims with the parsed revision texts. Review the resulting gzip file, update the data notice as necessary and run `make check`.
+4. The personal build applies a patch only while the original value still matches. For a new open snapshot, `python3 tools/public_catalog.py` joins only Wikidata, Russian Wikipedia and early-list claims with the parsed revision texts. Check the resulting gzip file and review the data notice.
+5. After an open snapshot or catalogue ID change, run `python3 tools/expanded_catalog.py` with the research inputs available. This builds the supplementary index from the IDs outside the open set. Review the source facts and counts, update the release assertions and notices for any intentional changes, and run `make check`. Normal builds never require the research inputs.
 
 ## Testing
 
 ```sh
 python3 -m unittest discover -s tests
 node --test tests/logic.test.js
-python3 tools/build.py --public --site build/public --output build/open.html
-python3 tools/verify.py --public --site build/public --html build/open.html
+python3 tools/build.py --expanded --site build/public --output build/expanded.html
+python3 tools/verify.py --expanded --site build/public --html build/expanded.html
+make open
 ```
 
 Optional browser tests use Playwright. Supply the installed Chrome executable via `--chromium` in the smoke and card tests or `--executable` in the library test if desired.
@@ -57,9 +62,9 @@ python3 -m playwright install chromium
 python3 tests/browser_smoke.py build/open.html
 python3 tests/browser_smoke.py build/open.html --http
 python3 tests/browser_library.py
-python3 tests/check_cards.py build/open.html
+python3 tests/check_cards.py build/open.html build/expanded.html
 ```
 
-The library test runs on a temporary loopback subpath. It covers desktop and touch interaction, mock Google endpoints, and a reload after the HTTP server shuts down. Use `--browser firefox` or `--browser webkit` for other installed engines. The private data owner can add `--pack build/personal.kino` and pass `dist/index.html` to the card checker. The integration tests use temporary browser profiles and no account credentials.
+The library test runs on a temporary loopback subpath. It covers catalogue selection, candidate links, desktop and touch interaction, mock Google endpoints, and a reload after the HTTP server shuts down. Use `--browser firefox` or `--browser webkit` for other installed engines. The private data owner can add `--pack build/personal.kino` and pass `dist/index.html` to the card checker. The integration tests use temporary browser profiles and no account credentials.
 
 A final read-only Pages job runs `tests/live_pages.py` in a fresh browser. It checks the production URL, app-data requests, mobile layout, offline cache, and that default use makes no third-party requests. Run the Pages workflow manually with `check_login` selected to also open the public Google sign-in form. It stops before credentials. Consent, account permissions, and actual Drive access still require a human test.

@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import sqlite3
 from build import (ROOT, OUTPUT, DATA, browser_metadata, compact, config, core_record,
-                   load_rows, read_public, site_files)
+                   load_rows, read_public, read_expanded, site_files)
 
 
 def check(ok, msg):
@@ -100,18 +100,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--html", type=Path)
     parser.add_argument("--site", type=Path, help="Verify every file in a site directory")
-    parser.add_argument("--public", action="store_true", help="Use only the open snapshot")
+    edition = parser.add_mutually_exclusive_group()
+    edition.add_argument("--public", action="store_true", help="Only the open snapshot")
+    edition.add_argument("--expanded", action="store_true", help="Open snapshot plus the supplementary index")
     parser.add_argument("--db", type=Path, help="Also compare a SQLite database")
     parser.add_argument("--snapshot", action="store_true", help="Verify unmodified release checksums first")
     args = parser.parse_args()
-    if args.public and (args.snapshot or args.db):
+    public = args.public or args.expanded
+    if public and (args.snapshot or args.db):
         parser.error("The private research snapshot and its database are separate from a public build.")
     if args.snapshot:
         verify_snapshot()
-    records = read_public() if args.public else load_rows(original=args.snapshot)
+    records = read_expanded() if args.expanded else read_public() if args.public else load_rows(original=args.snapshot)
     if args.site:
-        verify_site(args.site, records, args.public)
+        verify_site(args.site, records, public)
     if args.html or not args.site:
-        verify_page(args.html or (ROOT / "build" / "open.html" if args.public else OUTPUT), records, args.public)
+        name = "expanded.html" if args.expanded else "open.html"
+        verify_page(args.html or (ROOT / "build" / name if public else OUTPUT), records, public)
     if args.db:
         verify_sql(args.db, records)

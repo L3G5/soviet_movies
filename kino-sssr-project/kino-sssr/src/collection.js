@@ -100,7 +100,10 @@ function folderView(id, toggle = false) {
   if (already && toggle) {
     applyQuery(previousSearch || {});
     previousSearch = null;
-  } else applyQuery({ scope: 'all', facets: { folder: { include: [id] } } });
+  } else {
+    const expand = combined() && [...f.ids].some((key) => byId.get(key)?.index_card);
+    applyQuery({ catalogue: expand ? 'expanded' : catalogueMode, scope: 'all', facets: { folder: { include: [id] } } });
+  }
   window.scrollTo(0, 0);
 }
 function editFolders(ids) {
@@ -223,6 +226,8 @@ function showPresets() {
     .map(([id, p]) => {
       const q = prepareSavedQuery(p.query);
       const labels = [
+        combined() ? (q.catalogue === 'open' ? 'Открытый' : 'Расширенный') : '',
+        q.scope === 'all' ? 'Все разделы' : q.scope === 'review' ? 'Требуют проверки' : '',
         q.q,
         q.from !== '1918' || q.to !== '1991' ? q.from + '–' + q.to : '',
         ...Object.entries(q.facets).flatMap(([k, t]) => [
@@ -252,7 +257,7 @@ function showPresets() {
     'presets',
     'Сохранённые поиски',
     uiButton('data-save-preset', icon('plus') + 'Сохранить текущий поиск', '', 'btn dark') +
-      '<p class="hint">Поиск запоминает запрос, все фильтры и сортировку. При каждом открытии результаты обновляются.</p>' +
+      '<p class="hint">Поиск запоминает каталог, запрос, фильтры и сортировку. При каждом открытии результаты обновляются.</p>' +
       (list || '<p class="empty">Пока нет сохранённых поисков.</p>')
   );
 }
@@ -384,13 +389,15 @@ function diaryResults() {
     : diaryYear + '-12-31';
   closeDialog();
   closeFilm(true, false);
-  applyQuery({ seenFrom: from, seenTo: to, sort: 'recent', scope: 'all' });
+  applyQuery({ seenFrom: from, seenTo: to, sort: 'recent', scope: 'all', catalogue: 'expanded' });
   window.scrollTo(0, 0);
 }
 function encodeSearch(state) {
   const s = prepareSavedQuery(state),
     base = defaults();
   const delta = Object.fromEntries(Object.entries(s).filter(([k, v]) => !L.equal(base[k], v)));
+  if (CONFIG.public && !privateRows) delta.catalogue = s.catalogue;
+  delta.scope = s.scope;
   return '#find=' + encodeURIComponent(JSON.stringify(delta));
 }
 function readRoute(initial = false) {

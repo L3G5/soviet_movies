@@ -16,6 +16,7 @@ import html
 import struct
 import zlib
 from public_catalog import read_public
+from expanded_catalog import read_expanded
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -149,13 +150,13 @@ def encode_block(rows):
     return base64.b64encode(compressed).decode("ascii")
 
 
-SCRIPTS = ("library.js", "drive.js", "search.js", "app.js", "filters.js", "results.js",
+SCRIPTS = ("library.js", "drive.js", "search.js", "app.js", "catalogues.js", "filters.js", "results.js",
            "details.js", "collection.js", "settings.js", "events.js")
 EXTRA_KEYS = ("actors voices roles dub writers composers camera producers production_managers artists "
               "editors sound_crew animators stunts vocals adaptation works work_hint authors synopsis "
               "announcement intro synopsis_en slogan tags tags_en settings locations preservation technique "
               "catalogue awards sound").split()
-FAST_KEYS = ("aliases original series short tv kp imdb qid countries sound preservation watch long_gap").split()
+FAST_KEYS = ("aliases original series short tv kp imdb qid countries sound preservation watch long_gap index_card").split()
 
 
 def core_record(r):
@@ -186,7 +187,11 @@ KEYS = config()["index_keys"]
 def browser_metadata(rows, public):
     meta = catalog_metadata(rows)
     if public:
-        meta["names"] = {k: v for k, v in meta["names"].items() if k in {"wd", "wp", "early"}}
+        base = [r for r in rows if not r.get("index_card")]
+        if len(base) != len(rows):
+            meta["open"] = browser_metadata(base, True)
+        sources = {s["s"] for r in rows for s in r["sources"]}
+        meta["names"] = {k: v for k, v in meta["names"].items() if k in sources}
         meta["refs"] = [v for v in meta["refs"] if v[0] in meta["names"]]
     return meta
 
@@ -308,24 +313,28 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", type=Path, help="Self-contained HTML path")
     p.add_argument("--data-dir", type=Path, default=DATA, help="Personal edition input directory")
-    p.add_argument("--public", action="store_true", help="Use only the open snapshot")
+    edition = p.add_mutually_exclusive_group()
+    edition.add_argument("--public", action="store_true", help="Only the open snapshot")
+    edition.add_argument("--expanded", action="store_true", help="Open snapshot plus the supplementary index")
     p.add_argument("--site", type=Path, help="Build an installable site in this directory")
     p.add_argument("--pack", type=Path, help="Optional local catalogue for loading privately on another device")
     args = p.parse_args()
-    if args.public and args.data_dir != DATA:
-        p.error("Public builds only use the open snapshot")
-    rows = read_public() if args.public else load_rows(args.data_dir)
+    public = args.public or args.expanded
+    if public and args.data_dir != DATA:
+        p.error("Published editions only use checked-in snapshots")
+    rows = read_expanded() if args.expanded else read_public() if args.public else load_rows(args.data_dir)
     if args.site:
-        build_site(rows, args.public, args.site)
+        build_site(rows, public, args.site)
     if args.pack:
         if args.pack.suffix != ".kino":
             p.error("Use a .kino filename")
         write(args.pack, gzip.compress(compact(rows).encode(), compresslevel=5, mtime=0))
     if args.output or not args.site and not args.pack:
-        out = (args.output or (ROOT / "build" / "open.html" if args.public else OUTPUT)).resolve()
+        name = "expanded.html" if args.expanded else "open.html"
+        out = (args.output or (ROOT / "build" / name if public else OUTPUT)).resolve()
         if out.suffix.lower() not in {".htm", ".html"} or out.is_relative_to(SRC):
             p.error("Use an HTML file outside src/ as the output")
-        page = build_html(rows, args.public)
+        page = build_html(rows, public)
         write(out, page)
         print(f"{len(rows):,} records. {out} ({len(page):,} bytes)")
 

@@ -1,18 +1,27 @@
 # Кино СССР · build and deployment
 
-[Use the catalogue](https://l3g5.github.io/soviet_movies/) · [User guide in Russian](../../README.md) · [Architecture](HANDOFF.md) · [Data credits](open/NOTICE.md)
+[Use the catalogue](https://l3g5.github.io/soviet_movies/) · [User guide in Russian](../../README.md) · [Architecture](HANDOFF.md) · [Open data](open/NOTICE.md) · [Supplementary index](extended/NOTICE.md)
 
-Run these commands from `kino-sssr-project/kino-sssr`. Python 3.10+ with its standard library builds both editions. A current browser runs the UI. Node 20+ is useful for tests. No package manager, OAuth key, backend, or external network request is needed to build and browse.
+Run these commands from `kino-sssr-project/kino-sssr`. Python 3.10+ with its standard library builds every edition. A current browser runs the UI. Node 20+ is useful for tests. No package manager, OAuth key, backend, or external network request is needed to build and browse.
 
-## Open edition
+## Published catalogues
+
+The hosted app combines two separately maintained snapshots. Use **Каталог** next to the logo to choose the open set of 8,734 records, the default expanded set of 16,723, or all 22,880 including 6,157 candidates. The library uses the same numeric IDs across choices. The local choice persists between visits. Saved searches and search links carry the chosen public set.
 
 ```sh
-python3 tools/build.py --public --site build/public --output build/open.html
-python3 tools/verify.py --public --site build/public --html build/open.html
+python3 tools/build.py --expanded --site build/public --output build/expanded.html
+python3 tools/verify.py --expanded --site build/public --html build/expanded.html
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/public
 ```
 
-Visit [localhost](http://localhost:8000/) or [a film card](http://localhost:8000/#film-1876). To work from one file, open `build/open.html` directly. `make check` builds the open files, runs Python and Node tests, and verifies the generated files. `python3 tools/site_zip.py` creates a public-only archive from the checked-in snapshot.
+Visit [localhost](http://localhost:8000/) or [a film card](http://localhost:8000/#film-1876). To work from one file, open `build/expanded.html` directly. `make check` builds both published sets, runs Python and Node tests and verifies the output. `python3 tools/site_zip.py` creates an open-only archive. Add `--expanded` to include the supplementary index.
+
+The expanded site uses [a separate index](extended/NOTICE.md) with titles, dates, available credits and references for the extra cards. It excludes the personal archive and plot text from third-party film guides. To build a standalone file consisting solely of the open snapshot, run `make open` or these commands.
+
+```sh
+python3 tools/build.py --public --output build/open.html
+python3 tools/verify.py --public --html build/open.html
+```
 
 The open build reads `open/films.jsonl.gz`. All text, credits, links and the identifier conventions are described in the [data notice](open/NOTICE.md). The snapshot is the complete data input for a public build. Each film can appear in several sources. Regions and type labels are estimates. Review source links when dates or titles disagree.
 
@@ -40,7 +49,7 @@ If a session expires or a network write fails, the local library remains availab
 
 ## Personal edition
 
-This edition uses separately held `data/kino-sssr.jsonl` and `data/review.jsonl`. The private research files, old SQLite database, cached responses and derived personal builds stay out of the public repository and deployment. Both editions use the same interface, library keys and sync format.
+This edition uses separately held `data/kino-sssr.jsonl` and `data/review.jsonl`. The private research files, old SQLite database, cached responses and derived personal builds stay out of the public repository and deployment. All editions use the same interface, library keys and sync format.
 
 ```sh
 python3 tools/build.py --site build/personal-site --output dist/index.html --pack build/personal.kino
@@ -49,9 +58,9 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory build/personal-site
 ```
 
 * Open `dist/index.html` for an all-in-one copy. Keep its location and browser profile stable to reuse existing bookmarks.
-* To access the personal catalogue from the hosted app on another device, privately transfer `build/personal.kino`. Choose the cloud button, **Загрузить файл .kino**, and confirm the count. The pack is kept in that browser's IndexedDB. Repeat for each device. **Вернуть встроенный каталог** removes the loaded catalogue and keeps the library.
+* To access the personal catalogue from the hosted app on another device, privately transfer `build/personal.kino`. Choose the cloud button, **Загрузить файл .kino**, and confirm the count. The pack is kept in that browser's IndexedDB. Repeat for each device. The **Каталог** button switches back to a built-in catalogue while keeping the file. **Удалить файл .kino** in library settings removes it and keeps the library.
 * A personal catalogue and an open catalogue can share a library. A missing card keeps its entry and ID. Use the same dataset lineage so each film ID continues to mean the same film. Drive sync never uploads the catalogue pack.
 * An optional `data/restorations.jsonl` overlay supplies recovered descriptions. An edited JSONL value always wins over a stale patch. The [maintenance guide](HANDOFF.md) explains generation and limits.
 * With `data/evidence.jsonl` available, run `python3 tools/rebuild_db.py`, then `python3 tools/verify.py --db build/kino-sssr.sqlite` to check the derived FTS5 database. Use `python3 tools/search.py Люб --limit 5` for a local lookup or `python3 tools/export_sources.py --split` for coverage tables.
 
-Only publish files whose rights you can verify. Keep personal inputs and caches outside the public checkout. The [project licence](../../LICENSE) covers the application code. [Vendor terms](src/vendor/LICENSES.txt) and [database licences](open/NOTICE.md) apply separately.
+Only publish files whose rights you can verify. Keep personal inputs and caches outside the public checkout. The [project licence](../../LICENSE) covers the application code. [Vendor terms](src/vendor/LICENSES.txt) and [open data terms](open/NOTICE.md) and [supplementary index notices](extended/NOTICE.md) apply separately.

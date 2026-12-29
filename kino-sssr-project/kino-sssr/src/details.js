@@ -347,7 +347,9 @@ function detailBody(r, d) {
     used = new Set();
   const src = (k) => r.sources.find((v) => v.s === k)?.url;
   const via = (k) => (src(k) ? ' ' + A(src(k), '↗', 'note') : '');
-  if (r.reason) h += '<p class="warn">' + E(r.reason) + '</p>';
+  if (r.scope === 'review')
+    h += '<p class="warn"><strong>Требует проверки.</strong> ' + E(r.reason) + '</p>';
+  else if (r.reason) h += '<p class="warn">' + E(r.reason) + '</p>';
   const cover = r.poster && /^https?:\/\//.test(r.poster) ? r.poster : '';
   h +=
     '<div class="hero"><div class="head"><div class="overline">' +
@@ -371,6 +373,9 @@ function detailBody(r, d) {
     '<span class="spacer"></span>' +
     uiButton('data-scroll="profile"', icon('diary') + 'Моя запись', '', 'link') +
     '</div>';
+  if (r.index_card)
+    h += '<p class="note">Дополнительная карточка · ' +
+      r.sources.map((s) => A(s.url, E(label(s.s)) + ' ↗')).join(' · ') + '</p>';
   if (r.slogan) h += '<p class="slogan">«' + E(r.slogan.replace(/^[«"]|[»"]$/g, '')) + '»</p>';
   for (const k of ['announcement', 'synopsis', 'intro', 'synopsis_en']) h += prose(r, k, src);
   let youtube =
@@ -544,7 +549,7 @@ function detailBody(r, d) {
           '<p class="note">Подбор по открытым метаданным. Возможны отдельные части, другие версии, ограничения доступа и ошибки сопоставления.</p>'
       ) +
       '</div>';
-  const other = db.filter((x) => x !== d && x.scope !== 'review' && x.t === d.t);
+  const other = db.filter((x) => withinCatalogue(x) && x !== d && x.scope !== 'review' && x.t === d.t);
   if (other.length)
     h += section(
       'То же название',
@@ -622,6 +627,11 @@ async function detail(
     return;
   }
   flushWriting();
+  if (!withinCatalogue(d) || (d.scope === 'review' && !includesCandidates())) {
+    if (combined()) setCatalogue('expanded');
+    if (d.scope === 'review') $('scope').value = 'all';
+    filter();
+  }
   closeFacet();
   closeFilters();
   const serial = ++detailToken;
@@ -782,7 +792,7 @@ function filmography(name, role) {
   const target = words(name);
   const matches = [];
   for (const d of db) {
-    if (d.scope === 'review' && active?.scope !== 'review') continue;
+    if (!withinCatalogue(d) || (d.scope === 'review' && active?.scope !== 'review')) continue;
     const jobs = [];
     for (const k of Object.keys(keyNames)) if (d[k]?.includes(name)) jobs.push(keyNames[k]);
     if (!jobs.length && target && (' ' + d.search.team + ' ').includes(' ' + target + ' '))

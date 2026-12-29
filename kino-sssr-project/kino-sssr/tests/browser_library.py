@@ -506,6 +506,75 @@ def drive_test(browser, url):
     print("PASS  Mock Drive auth, separate devices, conflict cancellation, custom resolution, errors, opt-in sync and delete", flush=True)
 
 
+def choose(page, mode):
+    page.locator("#catalogueBtn").click()
+    page.locator(f'[data-catalogue="{mode}"]').click()
+
+
+def catalogue_test(browser, url):
+    p, errors = launch(browser, url)
+    L = p.locator
+    assert p.evaluate("combined() && rows.length===16723 && db.length===22880")
+    expect(L("#reset")).to_be_disabled()
+    L("#where").select_option("title")
+    L("#q").fill("Без надежды надеюсь")
+    expect(L('#films [data-open="34"]')).to_be_visible()
+    L('#films [data-open="34"]').click()
+    expect(L("#detailTitle")).to_have_text("Без надежды надеюсь")
+    expect(L("#sheet")).to_contain_text("Дополнительная карточка")
+    p.keyboard.press("b")
+    p.keyboard.press("w")
+    close(p)
+    L("#saveSearch").click()
+    L("#newName").fill("Фильм из указателя")
+    p.keyboard.press("Enter")
+    expect(L("#dialog")).not_to_be_visible()
+    link = p.evaluate("encodeSearch(captureQuery())")
+    choose(p, "open")
+    expect(L("#q")).to_have_value("Без надежды надеюсь")
+    expect(L("#none")).to_be_visible()
+    expect(L("#widenSearch")).to_be_visible()
+    L("#widenSearch").click()
+    expect(L('#films [data-open="34"]')).to_be_visible()
+    assert p.evaluate("V('scope')==='all'")
+    choose(p, "open")
+    L("#viewSaved").click()
+    expect(L('#films [data-open="34"]')).to_be_visible()
+    assert p.evaluate("saved(34) && !!movie(34).watched")
+    L("#viewSaved").click()
+    assert p.evaluate("catalogueMode==='open'")
+    L("#reset").click()
+    assert p.evaluate("rows.length===8734 && !rows.some(d=>d.index_card)")
+    L("#presetsBtn").click()
+    L("[data-preset]").click()
+    expect(L('#films [data-open="34"]')).to_be_visible()
+    assert p.evaluate("catalogueMode==='expanded' && V('scope')==='normal'")
+    p.reload()
+    ready(p)
+    assert p.evaluate("rows.length===8734 && !metadata.review && saved(34)")
+    p.goto(url + link)
+    expect(L('#films [data-open="34"]')).to_be_visible()
+    assert p.url.endswith(link)
+    p.set_viewport_size({"width": 320, "height": 700})
+    for key, count in [("open", 8734), ("expanded", 16723), ("all", 22880)]:
+        choose(p, key)
+        if p.evaluate("!$('reset').disabled"):
+            p.evaluate("reset()")
+        assert p.evaluate("rows.length") == count
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    p.reload()
+    ready(p)
+    assert p.evaluate("rows.length===22880 && saved(34)")
+    choose(p, "open")
+    p.goto(url+"#film-60")
+    expect(L("#sheet .warn").first).to_contain_text("Требует проверки")
+    assert p.evaluate("catalogueMode==='expanded' && active.scope==='review' && rows.includes(active)")
+    close(p)
+    assert not errors, errors
+    p.context.close()
+    print("PASS  Catalogues, wider search, folder and preset across editions, mobile, deep links", flush=True)
+
+
 def offline_test(browser, site, pack=None):
     with served(site) as url:
         p, errors = launch(browser, url, offline=True)
@@ -527,6 +596,23 @@ def offline_test(browser, site, pack=None):
         ready(p)
         assert p.evaluate("metadata.review>0 && db.length>20000")
         assert movie(p)["watched"] == day
+        if p.evaluate("!!META.open"):
+            expect(p.locator("#q")).to_have_value("О любви")
+            p.locator("#where").select_option("title")
+            p.locator("#q").fill("Без надежды надеюсь")
+            p.locator('#films [data-open="34"]').click()
+            expect(p.locator("#detailTitle")).to_have_text("Без надежды надеюсь")
+            choose(p, "open")
+            p.wait_for_function("appReady && !privateRows && catalogueMode==='open'", timeout=50000)
+            ready(p)
+            expect(p.locator("#q")).to_have_value("Без надежды надеюсь")
+            assert p.evaluate("!active && !location.hash && rows.length===0")
+            assert movie(p)["watched"] == day
+            choose(p, "personal")
+            p.wait_for_function("appReady && privateRows!==null", timeout=50000)
+            ready(p)
+            expect(p.locator('#films [data-open="34"]')).to_be_visible()
+            assert movie(p)["watched"] == day
         settings(p)
         p.locator("#removePack").click()
         p.locator("[data-accept]").click()
@@ -544,11 +630,13 @@ def main():
     arg.add_argument("--pack", type=Path)
     arg.add_argument("--browser", choices=["chromium", "webkit", "firefox"], default="chromium")
     arg.add_argument("--executable")
-    arg.add_argument("--only", choices=["library", "sync", "offline", "tabs"])
+    arg.add_argument("--only", choices=["library", "sync", "offline", "tabs", "catalogues"])
     args = arg.parse_args()
     with sync_playwright() as p, served(args.site) as url:
         browser = getattr(p, args.browser).launch(executable_path=args.executable)
         try:
+            if args.only == "catalogues" or (not args.only and args.site == PUBLIC):
+                catalogue_test(browser, url)
             if not args.only or args.only == "library":
                 search_and_library(browser, url)
             if not args.only or args.only == "tabs":

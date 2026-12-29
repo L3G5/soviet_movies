@@ -1,19 +1,23 @@
 PYTHON ?= python3
 PORT ?= 8000
-.PHONY: public build verify test check preview personal personal-check personal-preview db sources zip
+.PHONY: public open build verify test check preview personal personal-check personal-preview db sources zip
 
 public:
-	$(PYTHON) tools/build.py --public --site build/public --output build/open.html
+	$(PYTHON) tools/build.py --expanded --site build/public --output build/expanded.html
+open:
+	$(PYTHON) tools/build.py --public --output build/open.html
+	$(PYTHON) tools/verify.py --public --html build/open.html
 verify:
-	$(PYTHON) tools/verify.py --public --site build/public --html build/open.html
+	$(PYTHON) tools/verify.py --expanded --site build/public --html build/expanded.html
 test:
 	$(PYTHON) -m unittest discover -s tests
 	node --test tests/logic.test.js
-check: public test verify
+check: public open test verify
 preview: public
 	$(PYTHON) -m http.server $(PORT) --bind 127.0.0.1 --directory build/public
 zip:
 	$(PYTHON) tools/site_zip.py
+	$(PYTHON) tools/site_zip.py --expanded
 
 # A personal build requires your own private JSONL inputs.
 build: $(if $(wildcard data/kino-sssr.jsonl),personal,public)

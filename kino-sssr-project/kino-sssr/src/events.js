@@ -53,9 +53,15 @@ function renameFolder(id) {
 }
 function handleButton(b) {
   const d = b.dataset;
+  if (d.catalogue) return chooseCatalogue(d.catalogue);
   if (b.classList.contains('dialog-close') || 'cancel' in d) return dismissDialog();
   if (b.classList.contains('clear')) return reset();
   switch (b.id) {
+    case 'changeCatalogue':
+    case 'catalogueBtn':
+      return showCatalogues();
+    case 'widenSearch':
+      return chooseCatalogue(catalogueMode === 'personal' ? 'personal-all' : 'all');
     case 'viewSaved':
       return folderView('saved', true);
     case 'foldersBtn':

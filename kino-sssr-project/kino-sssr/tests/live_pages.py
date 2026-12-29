@@ -53,11 +53,16 @@ def check(browser, url, auth):
     assert response.ok, response.status
     expect(page.locator("#detailTitle")).to_have_text("О любви", timeout=45000)
     page.wait_for_function("extraReady || indexError", timeout=60000)
-    assert page.evaluate("CONFIG.public && db.length>8000 && extraReady && !metadata.review")
+    assert page.evaluate("CONFIG.public && combined() && extraReady && db.length===22880 && rows.length===16723")
     print(f"Live search ready in {monotonic()-started:.1f} s", page.locator("#edition").inner_text())
     page.locator(".longplot summary").first.click()
     assert len(page.locator(".synopsis").first.inner_text()) > 1200
     page.keyboard.press("Escape")
+    for key, count in [("open", 8734), ("all", 22880), ("expanded", 16723)]:
+        page.locator("#catalogueBtn").click()
+        page.locator(f'[data-catalogue="{key}"]').click()
+        assert page.evaluate("rows.length") == count
+    print("PASS  Public catalogue switch, 8734 / 22880 / 16723")
     page.locator("#q").fill("Люб")
     page.wait_for_function("query.full==='люб' && rows.length>300")
     print("Search by fragment", page.locator("#count").inner_text())
@@ -88,6 +93,10 @@ def check(browser, url, auth):
     page.keyboard.press("Escape")
     page.goto(url + "#film-1876")
     expect(page.locator("#detailTitle")).to_have_text("Солярис")
+    page.goto(url + "#film-34")
+    expect(page.locator("#detailTitle")).to_have_text("Без надежды надеюсь")
+    page.goto(url + "#film-60")
+    expect(page.locator("#sheet .warn").first).to_contain_text("Требует проверки")
     ctx.set_offline(False)
     page.goto(url + "privacy.html")
     expect(page.locator("h1")).to_have_text("Конфиденциальность")

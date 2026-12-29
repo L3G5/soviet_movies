@@ -506,19 +506,14 @@ async function init() {
     if (i && i % 4000 === 0) await tick();
   }
   $('repo').href = CONFIG.repository;
-  $('edition').textContent =
-    (CONFIG.public && !privateRows ? 'Открытое издание' : 'Личное издание') +
-    ' · ' +
-    N(db.length) +
-    ' ' +
-    num(db.length, 'карточка', 'карточки', 'карточек');
+  initCatalogue();
   choices();
   events();
   appReady = true;
   $('loading').hidden = true;
   $('app').hidden = false;
   updateProgress();
-  readRoute(true);
+  if (!resumeCatalogue()) readRoute(true);
   updateSyncStatus();
   requestAnimationFrame(() => setTimeout(extendIndex, 35));
   if (CONFIG.extra && 'serviceWorker' in navigator && window.isSecureContext) {

@@ -40,6 +40,7 @@
 </defs></svg>
 <main id="main">
 <header><div class="mark"><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="currentColor"><circle cx="29" cy="29" r="27"/><path d="M29 51h31v5H29z"/></g><g fill="var(--paper)"><circle cx="29" cy="13" r="6.8"/><circle cx="44.2" cy="24" r="6.8"/><circle cx="38.4" cy="42" r="6.8"/><circle cx="19.6" cy="42" r="6.8"/><circle cx="13.8" cy="24" r="6.8"/></g><circle cx="29" cy="29" r="5" fill="var(--red)"/></svg><h1>КИНО <span>СССР</span></h1><div class="years">Фильмотека<b>1918 — 1991</b></div></div>
+<button type="button" id="catalogueBtn" class="btn" aria-haspopup="dialog" aria-label="Сменить каталог" hidden><span><small id="catalogueCount"></small><strong id="catalogueName"></strong></span><svg aria-hidden="true"><use href="#i-down"/></svg></button>
 <nav aria-label="Фильмотека">
   <button id="viewSaved" aria-label="Избранное" title="Избранное"><svg><use href="#i-save"/></svg><span>Избранное</span><b id="numSaved">0</b></button>
   <button id="foldersBtn" aria-label="Мои папки" title="Мои папки"><svg><use href="#i-folder"/></svg><span>Папки</span></button>
@@ -123,7 +124,7 @@
       <div id="tableWrap">
         <table class="list" aria-label="Карточки фильмов"><thead id="columnsHead"></thead><tbody id="films"></tbody></table>
       </div>
-      <div id="none" class="nofilms" hidden><h2>Ничего не найдено</h2><p>Измените запрос или уберите один из фильтров.</p><button class="clear">Сбросить всё</button></div>
+      <div id="none" class="nofilms" hidden><h2>Ничего не найдено</h2><p>Измените запрос или уберите один из фильтров.</p><button id="widenSearch" class="btn" hidden></button> <button class="clear">Сбросить всё</button></div>
       <div id="pager" class="pager" aria-label="Страницы"></div>
     </section>
     <div id="separator" role="separator" tabindex="0" aria-label="Ширина карточки" aria-orientation="vertical" aria-valuemin="28" aria-valuemax="68" aria-valuenow="44" hidden></div>
