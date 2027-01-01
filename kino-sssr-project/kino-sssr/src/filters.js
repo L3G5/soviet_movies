@@ -8,6 +8,7 @@ const facetSpec = {
   composer: ['Композитор', 'composers', 'person'],
   writer: ['Сценарист', 'writers', 'person'],
   camera: ['Оператор', 'camera', 'person'],
+  themeGroup: ['Раздел карты', 'mapGroup', 'other'],
   region: ['Республика студии', 'regions', 'other'],
   lang: ['Язык', 'languages', 'other'],
   country: ['Страна', 'countries', 'other'],
@@ -15,6 +16,8 @@ const facetSpec = {
   source: ['Источник', 'src', 'source'],
 };
 const flags = {
+  illustrated: 'Иллюстрации',
+  frames: 'Кадры из фильма',
   yt: 'Видео YouTube',
   watch: 'Просмотр на Мосфильме',
   lit: 'Литературная основа',
@@ -464,6 +467,15 @@ function filter(resetPage = true) {
   invalidateFacets();
   refreshFacet();
   updatePosition();
+  if (atlasOpen) {
+    if (resetPage && lastQuery !== JSON.stringify(state)) {
+      atlasMap.outside = atlasMap.pin = 0;
+      resetMapCamera();
+    }
+    updateAtlas();
+  } else if (atlasMap.resume && atlasMap.resume !== JSON.stringify(state)) {
+    atlasMap.resume = '';
+  }
   if (resetPage && appReady && location.hash.startsWith('#find=') && lastQuery !== JSON.stringify(state)) {
     try {
       history.replaceState(null, '', location.href.split('#')[0]);

@@ -36,6 +36,28 @@ self.addEventListener('fetch',event=>{
   if(parsed.origin!==self.location.origin)return;
   parsed.hash='';parsed.search='';
   const target=parsed.href===self.registration.scope?index:parsed.href;
-  if(!urls.has(target))return;
+  // Thumbnails have content hashes. Cache on first view, without making every
+  // visitor download thousands of pictures to use the search or the map.
+  if(!urls.has(target)){
+    if(!target.startsWith(url('pictures/')) || !/\/pictures\/[a-f0-9]{24}\.webp$/.test(parsed.pathname))return;
+    event.respondWith((async()=>{
+      const cache=await caches.open(version);
+      const saved=await cache.match(target);
+      if(saved)return saved;
+      let response;
+      try {
+        response=await fetch(req);
+      } catch {
+        // An unseen thumbnail is optional offline. A normal response keeps
+        // WebKit from reporting a rejected service worker event to the page.
+        return new Response(null,{status:503,headers:{'Cache-Control':'no-store'}});
+      }
+      if(response.ok&&!response.redirected&&response.headers.get('content-type')?.startsWith('image/webp')){
+        try{await cache.put(target,response.clone());}catch{}
+      }
+      return response;
+    })());
+    return;
+  }
   event.respondWith(caches.open(version).then(async cache=>(await cache.match(target))||fetch(req)));
 });

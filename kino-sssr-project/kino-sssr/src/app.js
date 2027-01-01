@@ -156,6 +156,8 @@ function indexCore(raw, pos) {
     r.lit = !!(r.adaptation || r.works?.length);
   }
   const d = { ...r, raw: r, pos, b: Math.floor(pos / CONFIG.blockSize), k: pos % CONFIG.blockSize, search: {} };
+  d.mapPoint = d.scope === 'review' ? undefined : atlasData.points[d.id];
+  d.mapGroup = d.mapPoint ? atlasData.groups[d.mapPoint[0]].name : '';
   updateCore(d);
   db.push(d);
   byId.set(d.id, d);
@@ -186,6 +188,8 @@ function updateCore(d) {
   );
   d.flags = [];
   for (const [k, test] of Object.entries({
+    illustrated: d.mapPoint?.[6],
+    frames: d.mapPoint?.[7],
     yt: r.v,
     watch: r.watch,
     lit: r.lit,
@@ -508,6 +512,7 @@ async function init() {
   $('repo').href = CONFIG.repository;
   initCatalogue();
   choices();
+  initAtlas();
   events();
   appReady = true;
   $('loading').hidden = true;

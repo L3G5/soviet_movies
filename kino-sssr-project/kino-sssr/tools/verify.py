@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import sqlite3
+from atlas_data import prepare as prepare_atlas
 from build import (ROOT, OUTPUT, DATA, browser_metadata, compact, config, core_record,
                    load_rows, read_public, read_expanded, site_files)
 
@@ -33,7 +34,23 @@ def verify_snapshot():
 
 
 def verify_page(path, rows, public=False):
-    body = path.read_text(encoding="utf-8")
+    # Read the HTML as bytes. A portable build embeds many megabytes of
+    # base64, which need not be widened to Unicode just to check its payloads.
+    source = path.read_bytes()
+    marker = b'id="atlas-data">'
+    if marker in source:
+        start = source.index(marker) + len(marker)
+        end = source.index(b"</script>", start)
+        actual = json.loads(gzip.decompress(base64.b64decode(source[start:end], validate=True)))
+        expected, blobs, _, _ = prepare_atlas(rows, False)
+        check(actual == expected, "Film map or attribution mismatch")
+        start = end + len(b"</script>\n")
+        end = source.index(b"\n<script>", start)
+        check(memoryview(source)[start:end] == blobs.encode("ascii"), "Embedded thumbnail mismatch")
+        print(f"Map and embedded galleries OK ({len(expected['points']):,} films)")
+        del expected, actual, blobs
+    body = source[source.index(b"const BLOCKS="):].decode("utf-8")
+    del source
     raw = body.split("const BLOCKS=", 1)[1].split(";\n", 1)[0]
     payload, tail = raw.split(", META=", 1)
     meta, keys = tail.split(", KEYS=", 1)

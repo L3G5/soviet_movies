@@ -37,11 +37,19 @@
 <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 10h18M3 15h18M10 4v16"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 11v2M12 11v2M19 11v2"/></symbol>
 <symbol id="i-bookmarkadd" viewBox="0 0 24 24"><path d="M5 4h10v8m0 5v4l-5-4-5 4V4m14 0v8m-4-4h8"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><circle cx="5" cy="13" r="2.5"/><circle cx="14" cy="5" r="2.5"/><circle cx="18" cy="18" r="3"/><path d="m7 11 5-4m3 .5 2 7.5m-9.7-1.1 7.8 3.1M3 4h.2M9 20h.2M21 9h.2"/></symbol>
+<symbol id="i-tabs" viewBox="0 0 24 24"><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M3 17V5q0-2 2-2h12m-10 8h14"/></symbol>
+<symbol id="i-layer" viewBox="0 0 24 24"><rect x="2.7" y="4" width="18.6" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.6"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="i-time" viewBox="0 0 24 24"><path d="M3 5h12M9 12h12M5 19h6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
 </defs></svg>
 <main id="main">
 <header><div class="mark"><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="currentColor"><circle cx="29" cy="29" r="27"/><path d="M29 51h31v5H29z"/></g><g fill="var(--paper)"><circle cx="29" cy="13" r="6.8"/><circle cx="44.2" cy="24" r="6.8"/><circle cx="38.4" cy="42" r="6.8"/><circle cx="19.6" cy="42" r="6.8"/><circle cx="13.8" cy="24" r="6.8"/></g><circle cx="29" cy="29" r="5" fill="var(--red)"/></svg><h1>КИНО <span>СССР</span></h1><div class="years">Фильмотека<b>1918 — 1991</b></div></div>
 <button type="button" id="catalogueBtn" class="btn" aria-haspopup="dialog" aria-label="Сменить каталог" hidden><span><small id="catalogueCount"></small><strong id="catalogueName"></strong></span><svg aria-hidden="true"><use href="#i-down"/></svg></button>
 <nav aria-label="Фильмотека">
+  <button id="openAtlas" data-atlas="enter" aria-label="Карта кино" title="Карта кино (M)"><svg><use href="#i-map"/></svg><span>Карта</span></button>
   <button id="viewSaved" aria-label="Избранное" title="Избранное"><svg><use href="#i-save"/></svg><span>Избранное</span><b id="numSaved">0</b></button>
   <button id="foldersBtn" aria-label="Мои папки" title="Мои папки"><svg><use href="#i-folder"/></svg><span>Папки</span></button>
   <button id="presetsBtn" aria-label="Сохранённые поиски" title="Сохранённые поиски"><svg><use href="#i-presets"/></svg><span>Поиски</span></button>
@@ -139,11 +147,72 @@
   </footer>
 </div>
 </main>
+<section id="atlas" aria-label="Карта кино" hidden>
+  <div class="map-bar">
+    <button data-atlas="exit" class="map-tool map-back" title="К таблице (M)" aria-label="К таблице"><svg><use href="#i-left"/></svg><span>К таблице</span></button>
+    <div class="map-brand"><h2>Карта кино</h2><button id="mapCatalogue" data-atlas="catalogue" title="Сменить каталог"></button></div>
+    <div class="map-find">
+      <div id="mapSearch"></div>
+      <div id="mapMatches" aria-label="Найденные фильмы" hidden></div>
+    </div>
+    <button data-atlas="filters" id="mapFilters" class="map-tool" title="Фильтры каталога" aria-label="Фильтры"><svg><use href="#i-filter"/></svg><span>Фильтры</span></button>
+    <button data-atlas="help" class="map-tool map-help" aria-label="Как пользоваться картой" title="Как пользоваться картой (?)"><svg><use href="#i-help"/></svg></button>
+    <div class="map-tools">
+      <button id="collectTabs" data-atlas="collect" class="map-tool" aria-pressed="false" aria-label="Открывать фильмы в фоне" title="Открывать фильмы в фоне (Shift + щелчок)"><svg><use href="#i-plus"/></svg><span>В фоне</span></button>
+      <button id="showTabs" data-atlas="tabs" class="map-tool" title="Показать вкладки" aria-label="Показать вкладки"><svg><use href="#i-tabs"/></svg><span>Вкладки</span><b id="tabCount">0</b></button>
+    </div>
+  </div>
+  <div class="map-filters">
+    <select id="mapGroup" aria-label="Раздел карты"></select>
+    <select id="mapYears" aria-label="Период"></select>
+    <button data-atlas="illustrated" id="mapPics" aria-pressed="false" title="Только с иллюстрациями" aria-label="Только с иллюстрациями"><svg><use href="#i-layer"/></svg><span>С иллюстрациями</span></button>
+    <button data-atlas="reset" hidden id="mapReset"><svg><use href="#i-x"/></svg><span>Сбросить</span></button>
+    <span id="mapCount" aria-live="polite"></span>
+    <div class="map-layout">
+      <button data-atlas="clouds" aria-pressed="true" title="По сходству" aria-label="По сходству"><svg><use href="#i-map"/></svg><span>По сходству</span></button>
+      <button data-atlas="time" aria-pressed="false" title="По годам" aria-label="По годам"><svg><use href="#i-time"/></svg><span>По годам</span></button>
+    </div>
+  </div>
+  <div id="mapStage">
+    <canvas id="mapCanvas" tabindex="0" aria-label="Карта фильмов. Выберите раздел или найдите фильм через поиск. Стрелки двигают карту, плюс и минус меняют масштаб."></canvas>
+    <canvas id="mapOverlay" aria-hidden="true"></canvas>
+    <div id="mapNames"></div><div id="mapMarkers"></div>
+    <div id="mapEmpty" hidden><b id="mapEmptyTitle"></b><p id="mapEmptyText"></p><button class="map-tool" data-atlas="reset">Сбросить фильтры</button></div>
+    <div id="mapHint" role="tooltip" hidden></div>
+  </div>
+  <div class="map-status">
+    <button id="mapGroupBack" data-atlas="overview" hidden><svg><use href="#i-left"/></svg>Все разделы</button>
+    <span id="mapGuide"></span>
+    <span id="mapNotice" role="status" hidden></span>
+    <div class="map-zoom">
+      <button data-atlas="out" title="Отдалить (−)" aria-label="Отдалить"><svg><use href="#i-minus"/></svg></button>
+      <button data-atlas="fit" id="mapScale" title="Исходный масштаб (0)">100%</button>
+      <button data-atlas="in" title="Приблизить (+)" aria-label="Приблизить"><svg><use href="#i-plus"/></svg></button>
+      <button data-atlas="overview" aria-label="Вся карта" title="Вся карта"><svg><use href="#i-fit"/></svg></button>
+    </div>
+    <button data-atlas="labels" id="mapLabels" aria-pressed="true" aria-label="Подписи на карте" title="Показать или скрыть подписи (L)">Аа</button>
+    <button data-atlas="strip" id="stripToggle" aria-expanded="true" aria-label="Лента фильмов" title="Показать или скрыть ленту"><svg><use href="#i-layer"/></svg></button>
+  </div>
+  <div id="mapStrip" aria-label="Лента фильмов"></div>
+  <aside id="atlasWindow" aria-label="Карточки фильмов" hidden>
+    <div id="windowBar">
+      <div id="dragWindow" title="Перетащите окно. Двойной щелчок разворачивает его"><svg><use href="#i-tabs"/></svg><span id="windowTitle">Карточки</span></div>
+      <button data-atlas="tab-list" title="Список вкладок" aria-label="Список вкладок"><svg><use href="#i-down"/></svg></button>
+      <button data-atlas="minimize" title="Свернуть (Esc)" aria-label="Свернуть"><svg><use href="#i-minus"/></svg></button>
+      <button data-atlas="maximize" id="maximizeTabs" title="На весь экран (F)" aria-label="На весь экран"><svg><use href="#i-expand"/></svg></button>
+      <button data-atlas="close" title="Закрыть вкладку" aria-label="Закрыть вкладку"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div id="tabStrip" role="tablist" aria-label="Открытые фильмы"></div>
+    <div id="resizeWindow" aria-hidden="true"></div>
+  </aside>
+</section>
 <div id="veil" class="overlay" hidden></div>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div id="dialogBar" class="sheetbar"><h2 id="dialogTitle"></h2><span class="spacer"></span><button class="dialog-close" aria-label="Закрыть"><svg><use href="#i-x"/></svg></button></div><div id="dialogBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <input type="file" accept=".json,application/json" id="import" hidden>
 <input type="file" accept=".kino,application/gzip" id="packInput" hidden>
+<script type="application/octet-stream" id="atlas-data">@@ATLAS@@</script>
+@@PICTURES@@
 <script>@@FFLATE@@</script>
 <script>
 const BLOCKS=@@BLOCKS@@, META=@@META@@, KEYS=@@KEYS@@;

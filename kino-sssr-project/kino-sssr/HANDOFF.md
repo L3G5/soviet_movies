@@ -13,10 +13,19 @@ The site is a static application. Python assembles browser-ready assets and has 
 | `results.js`, `details.js` | Table layouts, selection, film view, writing, corrections, comparison, filmography |
 | `collection.js` | Folders, presets, diary, URL fragments, downloads and backup import |
 | `library.js`, `drive.js`, `settings.js` | Record format, merge rules, Drive API, account consent and resolution UI |
+| `illustrations.js` | Shared image keys, credit links, film galleries and related films |
+| `atlas.js`, `atlas_canvas.js`, `atlas.css` | Map routes, catalogue integration, projected points, timeline, previews and gestures |
+| `atlas_window.js` | Movable reader, session tabs, scroll restoration and bulk folder actions |
 | `events.js` | Input, keyboard, drag and resize handling, startup |
 | `worker.js`, `privacy.html` | Cache of this build's static assets and the standalone privacy notice |
 
-`tools/build.py` controls the script order. Templates use double-at placeholders filled exactly once. Keep data out of executable markup. All editions use the same code. A lightweight compressed index starts the first search, a second index adds roles, books and descriptions, and full records are decoded in groups of 200. The single-file build embeds everything. The served version fetches hashed chunks and caches only the generated same-origin file list inside the worker scope.
+`tools/build.py` controls the script order. Templates use double-at placeholders filled exactly once. Keep data out of executable markup. All editions use the same code. A lightweight compressed index starts the first search, a second index adds roles, books and descriptions, and full records are decoded in groups of 200. The single-file build embeds everything. The served version fetches hashed chunks and caches the required same-origin files inside the worker scope. Optional thumbnails with content-addressed filenames are cached on demand.
+
+## Film map
+
+[Map format and credits](atlas/NOTICE.md) describe the checked-in snapshot. `tools/atlas_data.py` validates and narrows it to the edition being built. To refresh from source material you have permission to publish, run `python3 tools/import_atlas.py /path/to/Illustrated.html /path/to/Afterlight-Study.zip`. This is optional and independent of the regular build. Keep archive files and other source material outside the release.
+
+`#map`, `#map/light` and `#map-747` open the overview, a section and a mapped film. The reader and the ordinary card share one `#sheet` and one set of edit controls. Tab changes flush unsaved text before a new card loads. Only tab IDs and the last selected ID go into session storage. The table and map share their query, index and library. A focused section affects the map alone unless the user requests it in the table.
 
 ## Library and sync
 
@@ -62,8 +71,11 @@ python3 -m playwright install chromium
 python3 tests/browser_smoke.py build/open.html
 python3 tests/browser_smoke.py build/open.html --http
 python3 tests/browser_library.py
+python3 tests/browser_atlas.py --html build/open.html build/expanded.html
 python3 tests/check_cards.py build/open.html build/expanded.html
 ```
+
+The atlas test exercises real hover and wheel events, touch, tab navigation, window sizing, gallery credits, cross-view edits and offline navigation after server shutdown. Select a browser engine with `--browser` and an optional binary with `--executable`.
 
 The library test runs on a temporary loopback subpath. It covers catalogue selection, candidate links, desktop and touch interaction, mock Google endpoints, and a reload after the HTTP server shuts down. Use `--browser firefox` or `--browser webkit` for other installed engines. The private data owner can add `--pack build/personal.kino` and pass `dist/index.html` to the card checker. The integration tests use temporary browser profiles and no account credentials.
 

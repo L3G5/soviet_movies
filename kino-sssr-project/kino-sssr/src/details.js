@@ -175,6 +175,7 @@ function watched(id, day = undefined) {
 }
 function updatePosition() {
   if (!active || !$('filmPosition')) return;
+  if (atlasOpen) return updateTabPosition();
   const i = rows.indexOf(active);
   $('filmPosition').textContent = i < 0 ? 'Вне выборки' : N(i + 1) + ' из ' + N(rows.length);
   for (const b of $$('#sheet [data-step]')) {
@@ -202,13 +203,14 @@ function detailBar(d) {
     ) +
     uiButton('data-share-film="' + d.id + '"', icon('link'), 'Ссылка на фильм', 'icon-btn') +
     uiButton('data-dl="one"', icon('download'), 'Сохранить JSON', 'icon-btn extra-btn') +
-    uiButton(
-      'data-expand',
-      icon(view === 'full' ? 'collapse' : 'expand'),
-      view === 'full' ? 'Вернуть список (F)' : 'На всю ширину (F)',
-      'icon-btn expand-btn'
-    ) +
-    uiButton('data-close-film', icon('x'), 'К списку (Esc)', 'icon-btn close') +
+    (atlasOpen
+      ? uiButton('data-atlas="locate" data-id="' + d.id + '"', icon('pin'), 'Показать на карте', 'icon-btn')
+      : uiButton(
+          'data-expand',
+          icon(view === 'full' ? 'collapse' : 'expand'),
+          view === 'full' ? 'Вернуть список (F)' : 'На всю ширину (F)',
+          'icon-btn expand-btn'
+        ) + uiButton('data-close-film', icon('x'), 'К списку (Esc)', 'icon-btn close')) +
     '</div>'
   );
 }
@@ -230,6 +232,7 @@ function setView(next) {
   }
 }
 function expand() {
+  if (atlasOpen) return maximizeTabs();
   if (!active || isSmall()) return;
   const y = window.scrollY,
     top = $('sheet').scrollTop;
@@ -241,6 +244,7 @@ function expand() {
   updatePosition();
 }
 function closeFilm(historyUpdate = true, restoreFocus = true) {
+  if (atlasOpen) return minimizeTabs();
   if (!active) return;
   flushWriting();
   detailToken++;
@@ -371,8 +375,12 @@ function detailBody(r, d) {
     '<div class="inline intro">' +
     (r.directors ? '<span>Реж. ' + people(r.directors, 'director') + '</span>' : '') +
     '<span class="spacer"></span>' +
+    (d.mapPoint && !atlasOpen
+      ? uiButton('data-atlas="locate" data-id="' + d.id + '"', icon('map') + 'На карте', '', 'link')
+      : '') +
     uiButton('data-scroll="profile"', icon('diary') + 'Моя запись', '', 'link') +
     '</div>';
+  h += gallery(d);
   if (r.index_card)
     h += '<p class="note">Дополнительная карточка · ' +
       r.sources.map((s) => A(s.url, E(label(s.s)) + ' ↗')).join(' · ') + '</p>';
@@ -392,7 +400,7 @@ function detailBody(r, d) {
     A(youtube, 'Поиск на YouTube ↗') +
     (cover ? A(cover, 'Изображение ↗') : '') +
     '</div></div></div>';
-  h += profileButtons(d);
+  h += profileButtons(d) + nearby(d);
   let tiles = [
     ['Год каталога', r.year],
     ['Выход', r.release_year],
@@ -634,6 +642,7 @@ async function detail(
   }
   closeFacet();
   closeFilters();
+  if (atlasOpen) return showAtlasTab(d, { video, fullscreen });
   const serial = ++detailToken;
   const top = $('sheet').scrollTop,
     screen = scrollY;
@@ -665,7 +674,7 @@ async function detail(
     } catch {}
   }
   try {
-    const raw = await full(d);
+    const raw = await readerRecord(d);
     if (serial !== detailToken) return;
     lastDetailRaw = raw;
     $('sheet').innerHTML = detailBar(d) + detailBody(corrected(raw), d);
@@ -762,6 +771,7 @@ function saveCorrections(form) {
 function findRelated(term, role) {
   closeDialog();
   const scope = active?.scope === 'review' ? 'all' : 'normal';
+  if (atlasOpen) leaveAtlas();
   closeFilm(false, false);
   const search = { scope };
   if (facetSpec[role]) search.facets = { [role]: { include: [term] } };

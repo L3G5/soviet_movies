@@ -402,6 +402,16 @@ function encodeSearch(state) {
 }
 function readRoute(initial = false) {
   const hash = location.hash;
+  const map = hash.match(/^#map(?:-(\d+)|\/([a-z]+))?$/);
+  if (map) {
+    if (initial) filter();
+    return enterAtlas({
+      id: +map[1],
+      group: atlasData.groups.findIndex((g) => g.key === map[2]),
+      fromHash: true,
+    });
+  }
+  if (atlasOpen) leaveAtlas(false);
   if (!initial && !hash.startsWith('#film-')) closeFilm(false, false);
   if (hash.startsWith('#find=')) {
     try {
@@ -436,7 +446,9 @@ async function share(film = null) {
   ) {
     return toast('Для ссылки уберите личные фильтры. Поиск с ними можно сохранить в «Поиски».');
   }
-  const hash = film ? '#film-' + film : encodeSearch(state);
+  const hash = film
+    ? (atlasOpen && byId.get(+film)?.mapPoint ? '#map-' : '#film-') + film
+    : encodeSearch(state);
   let base = location.href.split('#')[0];
   if (location.protocol === 'file:') {
     base = CONFIG.siteUrl;

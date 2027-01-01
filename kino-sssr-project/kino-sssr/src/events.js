@@ -51,8 +51,10 @@ function renameFolder(id) {
     showFolders();
   });
 }
-function handleButton(b) {
+function handleButton(b, e) {
   const d = b.dataset;
+  if (d.atlas) return atlasAction(b);
+  if (b.closest('.gallery')) return photoClick(b);
   if (d.catalogue) return chooseCatalogue(d.catalogue);
   if (b.classList.contains('dialog-close') || 'cancel' in d) return dismissDialog();
   if (b.classList.contains('clear')) return reset();
@@ -183,12 +185,13 @@ function handleButton(b) {
   if ('viewDiary' in d) return diaryResults();
   if (d.open) {
     if (dialogType) closeDialog();
+    if (atlasOpen) return openAtlasFilm(+d.open, e);
     return detail(+d.open);
   }
   if (d.video) return detail(+d.video, { video: true });
   if (d.save) return toggleSaved(+d.save);
   if (d.watched) return watched(+d.watched);
-  if (d.step) return move(+d.step);
+  if (d.step) return atlasOpen ? stepTab(+d.step) : move(+d.step);
   if ('expand' in d) return expand();
   if ('closeFilm' in d) return closeFilm();
   if (d.shareFilm) return share(+d.shareFilm);
@@ -227,7 +230,7 @@ function clicked(e) {
       dismissDialog();
     return;
   }
-  if (b && !b.disabled) return handleButton(b);
+  if (b && !b.disabled) return handleButton(b, e);
   if (t.matches('[data-pick]')) return pick(+t.dataset.pick, e.shiftKey, t.checked);
   if (t.id === 'pickPage') {
     for (const d of shown)
@@ -341,7 +344,14 @@ function keyPressed(e) {
   const key = e.key,
     code = e.code;
   const t = e.target;
+  if (dialogType === 'picture' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+    e.preventDefault();
+    return setPicture(
+      +document.querySelector('#dialogBody .gallery').dataset.index + (key === 'ArrowRight' ? 1 : -1)
+    );
+  }
   if (dialogType) return;
+  if (atlasOpen && $('veil').hidden) return atlasKey(e);
   if (key === 'Escape') {
     e.preventDefault();
     if (facetOpen) return closeFacet();
@@ -384,6 +394,10 @@ function keyPressed(e) {
     !['KeyJ', 'KeyK'].includes(code)
   )
     return;
+  if (code === 'KeyM') {
+    e.preventDefault();
+    return enterAtlas({ id: active?.id });
+  }
   const id = active?.id || cursor;
   if (key === '?' || (code === 'Slash' && e.shiftKey)) {
     e.preventDefault();
@@ -545,7 +559,7 @@ function events() {
   matchMedia('(max-width:800px)').addEventListener('change', () => {
     closeFilters();
     closeFacet();
-    if (active) {
+    if (active && !atlasOpen) {
       if (isSmall()) {
         wasSplit = view === 'split';
         if (wasSplit) setView('full');

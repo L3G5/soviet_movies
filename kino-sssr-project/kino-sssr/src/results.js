@@ -15,6 +15,7 @@ const columnDefs = {
   camera: ['Оператор', 145],
   color: ['Цвет', 90],
   kind: ['Вид', 120],
+  mapGroup: ['Раздел карты', 175],
   release_year: ['Выход', 80],
   production: ['Производство', 120],
   kp_rating: ['КП', 65],

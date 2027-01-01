@@ -17,6 +17,7 @@ import struct
 import zlib
 from public_catalog import read_public
 from expanded_catalog import read_expanded
+from atlas_data import prepare as prepare_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -151,7 +152,7 @@ def encode_block(rows):
 
 
 SCRIPTS = ("library.js", "drive.js", "search.js", "app.js", "catalogues.js", "filters.js", "results.js",
-           "details.js", "collection.js", "settings.js", "events.js")
+           "details.js", "collection.js", "settings.js", "illustrations.js", "atlas.js", "atlas_canvas.js", "atlas_window.js", "events.js")
 EXTRA_KEYS = ("actors voices roles dub writers composers camera producers production_managers artists "
               "editors sound_crew animators stunts vocals adaptation works work_hint authors synopsis "
               "announcement intro synopsis_en slogan tags tags_en settings locations preservation technique "
@@ -196,7 +197,9 @@ def browser_metadata(rows, public):
     return meta
 
 
-def render_page(rows, blocks, public=False, extra_url=""):
+def render_page(rows, blocks, public=False, extra_url="", atlas=None):
+    if atlas is None:
+        atlas = prepare_atlas(rows, False)
     def read(name):
         return (SRC / name).read_text(encoding="utf-8")
 
@@ -206,7 +209,9 @@ def render_page(rows, blocks, public=False, extra_url=""):
     app_config.update(public=public, extra=extra_url, blockSize=BLOCK_SIZE)
     return render(read("index.html"), {
         "FONTS": render(read("fonts.css"), fonts),
-        "STYLE": read("style.css"),
+        "STYLE": read("style.css") + "\n" + read("atlas.css"),
+        "ATLAS": encode_block(atlas[0]),
+        "PICTURES": atlas[1],
         "FFLATE": read("vendor/fflate.js").removesuffix("\n"),
         "APP": "\n".join(read(name) for name in SCRIPTS),
         "META": inline_json(browser_metadata(rows, public)),
@@ -215,7 +220,7 @@ def render_page(rows, blocks, public=False, extra_url=""):
         "CONFIG": inline_json(app_config),
         "CORE": inline_json(encode_block([core_record(r) for r in rows])),
         "MANIFEST": '<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png">' if extra_url else "",
-        "LICENSES": read("vendor/LICENSES.txt"),
+        "LICENSES": read("vendor/LICENSES.txt") + "\n" + read("vendor/LORA-LICENSE.txt"),
     }).encode("utf-8")
 
 
@@ -260,7 +265,15 @@ def site_files(rows, public):
             item["originalExcerpt"] = patch["original"]
         extra_records.append(item)
     extra = put(extra_records)
-    files["index.html"] = render_page(rows, blocks, public, extra)
+    atlas = prepare_atlas(rows, True)
+    # The descriptions of connections are used only by the film reader.
+    # Load the appropriate section alongside the record on the first visit.
+    groups = [{} for _ in atlas[0]["groups"]]
+    for key, facts in atlas[0].pop("connections").items():
+        groups[atlas[0]["points"][key][0]][key] = facts
+    atlas[0]["connectionFiles"] = [put(group) for group in groups]
+    files["index.html"] = render_page(rows, blocks, public, extra, atlas)
+    files.update(atlas[2])
     repository = json.loads((SRC / "config.json").read_text(encoding="utf-8"))["repository"]
     files["privacy.html"] = render((SRC / "privacy.html").read_text(encoding="utf-8"),
                                    {"REPOSITORY": html.escape(repository, quote=True)}).encode()
@@ -274,8 +287,11 @@ def site_files(rows, public):
                     scope="./", display="standalone", icons=icons, theme_color="#f8f6f0", background_color="#f8f6f0")
     files["manifest.webmanifest"] = compact(manifest).encode()
     worker = (SRC / "worker.js").read_text(encoding="utf-8")
-    version = hashlib.sha256(worker.encode() + b"".join(files.values())).hexdigest()[:20]
-    files["sw.js"] = render(worker, {"VERSION": version, "ASSETS": compact(list(files))}).encode()
+    digest = hashlib.sha256(worker.encode())
+    for content in files.values():
+        digest.update(content)
+    required = [key for key in files if key not in atlas[2] or key in atlas[3]]
+    files["sw.js"] = render(worker, {"VERSION": digest.hexdigest()[:20], "ASSETS": compact(required)}).encode()
     return files
 
 
@@ -299,7 +315,7 @@ def build_site(rows, public, out):
     if out.exists():
         # Do not publish unexpected leftovers or mix editions on incremental builds.
         leftovers = [p for p in out.rglob("*") if p.is_file() and p.relative_to(out).as_posix() not in files]
-        stale = [p for p in leftovers if re.fullmatch(r"data/[0-9a-f]{24}\.bin", p.relative_to(out).as_posix())]
+        stale = [p for p in leftovers if re.fullmatch(r"(?:data/[0-9a-f]{24}\.bin|pictures/[0-9a-f]{24}\.webp)", p.relative_to(out).as_posix())]
         if len(stale) != len(leftovers) or any(p.is_symlink() for p in out.rglob("*")):
             raise ValueError("Unknown files in the output. Use a clean directory.")
         for p in stale:
