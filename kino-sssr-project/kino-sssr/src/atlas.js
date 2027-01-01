@@ -40,9 +40,25 @@ const mapPeriod = [
   [1980, 1989],
   [1990, 1991],
 ];
+const mapPlotKey = 'kino-map-plot-lines';
+function mapPlotOptions(selected) {
+  const options = [
+    ['0', 'Скрыть'],
+    ...[1, 2, 4, 8, 12].map((n) => [String(n), n + ' ' + num(n, 'строка', 'строки', 'строк')]),
+    ['max', 'Максимум'],
+  ];
+  if (!options.some(([size]) => size === selected)) selected = '4';
+  return options
+    .map(
+      ([size, title]) =>
+        '<option value="' + size + '"' + (size === selected ? ' selected' : '') + '>' + title + '</option>'
+    )
+    .join('');
+}
 function initAtlas() {
   initAtlasTabs();
   bindMapCanvas();
+  $('mapPlotLines').innerHTML = mapPlotOptions(getLocal(mapPlotKey));
   $('mapYears').innerHTML =
     mapPeriod
       .map(([lo, hi], i) => '<option value="' + i + '">' + (i ? lo + '–' + hi : 'Все годы') + '</option>')
@@ -379,6 +395,9 @@ function showMapHelp() {
     'Как читать карту',
     '<p>У каждой точки есть фильм. Нажмите на название раздела, чтобы рассмотреть его ближе. ' +
       'Наведите на точку, чтобы увидеть карточку и связи, или нажмите, чтобы открыть фильм.</p>' +
+      '<p>В меню «Описание при наведении» рядом с масштабом можно скрыть описание или выбрать число строк. ' +
+      '«Максимум» показывает столько текста, сколько помещается на карте. Этот выбор сохраняется в браузере. ' +
+      'Если у фильма нет иллюстрации, подсказка содержит только текст.</p>' +
       '<p>Карта использует поиск и фильтры таблицы. Они сохраняются при переходе между видами. ' +
       'На карте ' +
       N(n) +

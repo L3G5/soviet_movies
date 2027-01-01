@@ -674,6 +674,9 @@ button.photo-frame {
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
+#mapHint.long-preview {
+  width: min(388px, 88%);
+}
 .hint-photo {
   height: min(17vh, 145px);
   position: relative;
@@ -741,7 +744,7 @@ button.photo-frame {
   line-height: 1.9;
 }
 .hint-details p {
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 1;
 }
 .map-status {
   min-height: 44px;
@@ -750,8 +753,25 @@ button.photo-frame {
   color: var(--ash);
   font-size: 12px;
 }
-.map-zoom {
+.map-plot-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
+  flex: none;
+}
+#mapPlotLines {
+  height: 32px;
+  padding: 0 5px 0 9px;
+  background: var(--sky);
+  color: var(--pencil);
+  border-color: var(--rim);
+  border-radius: 7px;
+}
+#mapPlotLines:hover {
+  border-color: var(--lamp);
+}
+.map-zoom {
   flex: none;
   padding: 0;
   min-height: 30px;
@@ -1116,6 +1136,7 @@ button.photo-frame {
     margin: 0;
   }
   #mapSearch kbd,
+  .map-plot-size span span,
   .map-layout span {
     display: none;
   }
@@ -1218,6 +1239,12 @@ button.photo-frame {
   }
   #mapGuide {
     line-height: 1.2;
+  }
+  .map-plot-size {
+    display: none;
+  }
+  .map-zoom {
+    margin-left: auto;
   }
   .map-zoom button {
     width: 30px;
@@ -1447,6 +1474,11 @@ button.photo-frame {
     gap: 4px;
   }
 }
+@media (max-height: 800px) {
+  .long-preview .hint-photo {
+    height: 13vh;
+  }
+}
 @media (max-height: 675px) {
   .map-bar {
     padding-top: 6px;
@@ -1470,9 +1502,6 @@ button.photo-frame {
     gap: 3px;
     padding: 9px 12px;
   }
-  .hint-details p {
-    -webkit-line-clamp: 2;
-  }
 }
 @media (max-height: 490px) {
   .map-bar {
@@ -1491,7 +1520,6 @@ button.photo-frame {
   .map-back span,
   #mapFilters span,
   .hint-photo,
-  .hint-details p,
   .hint-details .hint-cast {
     display: none;
   }

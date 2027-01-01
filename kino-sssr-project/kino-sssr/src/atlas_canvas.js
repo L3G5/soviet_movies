@@ -67,6 +67,7 @@ function renderMapLayout() {
   const w = (a.w = stage.clientWidth),
     h = (a.h = stage.clientHeight);
   if (!w || !h) return;
+  if (!$('mapHint').hidden) hideAtlasHint();
   const dpi = Math.min(2, window.devicePixelRatio || 1);
   for (const canvas of [$('mapCanvas'), $('mapOverlay')]) {
     canvas.width = Math.round(w * dpi);
@@ -475,6 +476,7 @@ function showGroupHint(i, x, y) {
   const top = chosen.length ? chosen : a.items.filter((d) => d.mapPoint[0] === i).slice(0, 3);
   const hint = $('mapHint');
   hint.style.setProperty('--hue', g.color);
+  hint.classList.remove('long-preview');
   hint.innerHTML =
     '<div class="hint-photo artwork">' +
     atlasImage(g.art, 'Иллюстрация раздела', false) +
@@ -515,15 +517,18 @@ function showFilmHint(p, x, y) {
     join(d.studios),
   ].filter(Boolean);
   const nearby = d.mapPoint[3].map((id) => byId.get(id)).filter((r) => r && withinCatalogue(r));
+  const lines = V('mapPlotLines');
+  hint.classList.toggle('long-preview', !!d.hasPlot && (lines === 'max' || +lines > 4));
   hint.style.setProperty('--hue', g.color);
   hint.innerHTML =
-    '<div class="hint-photo' +
-    (photo ? '' : ' artwork') +
-    '">' +
-    atlasImage(photo ? photo[0] : g.art, '', false) +
-    '<small>' +
-    (photo ? E(photoCredit(photo[1])) : 'Иллюстрация раздела · Afterlight') +
-    '</small></div><div class="hint-details"><small>' +
+    (photo
+      ? '<div class="hint-photo">' +
+        atlasImage(photo[0], '', false) +
+        '<small>' +
+        E(photoCredit(photo[1])) +
+        '</small></div>'
+      : '') +
+    '<div class="hint-details"><small>' +
     E(g.name) +
     ' · ' +
     d.year +
@@ -536,12 +541,13 @@ function showFilmHint(p, x, y) {
     (d.actors?.length
       ? '<div class="hint-cast">В ролях · ' + E(d.actors.slice(0, 3).join(', ')) + '</div>'
       : '') +
-    '<p id="hintPlot" hidden></p>' +
+    (lines === '0' ? '' : '<p id="hintPlot" hidden></p>') +
     (badges.length ? '<small>' + badges.join(' · ') + '</small>' : '') +
     (nearby.length ? '<span>Рядом · ' + E(nearby.map((r) => r.title).join(' · ')) + '</span>' : '') +
     '</div>';
   hint.hidden = false;
   placeMapHint(x, y);
+  if (lines === '0') return;
   // A short dwell avoids loading a record block for every point the mouse
   // crosses. A late response can never overwrite a more recent preview.
   const token = atlasHintToken;
@@ -552,8 +558,18 @@ function showFilmHint(p, x, y) {
       const text = r.synopsis || r.announcement || r.intro || r.slogan;
       if (text) {
         const summary = $('hintPlot');
-        summary.textContent = text.length > 220 ? text.slice(0, 217).replace(/\s+\S*$/, '') + '…' : text;
+        summary.textContent = text;
         summary.hidden = false;
+        // Start with one line. The photo, credits and related titles vary in
+        // height, so only give the synopsis the space left inside the map.
+        const lineHeight = summary.getBoundingClientRect().height;
+        if (!lineHeight || hint.scrollHeight > hint.clientHeight) {
+          summary.hidden = true;
+          return;
+        }
+        const spare = atlasMap.h - 16 - hint.getBoundingClientRect().height;
+        const capacity = 1 + Math.floor(spare / lineHeight);
+        summary.style.webkitLineClamp = lines === 'max' ? capacity : Math.min(+lines, capacity);
         placeMapHint(x, y);
       }
     } catch {

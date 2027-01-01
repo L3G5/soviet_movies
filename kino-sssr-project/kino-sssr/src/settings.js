@@ -336,7 +336,10 @@ function showSettings() {
     '</select></label>' +
     '<label class="check"><input type="checkbox" id="density" ' +
     (lib.prefs.density === 'compact' ? 'checked' : '') +
-    '>Компактные строки</label></div>';
+    '>Компактные строки</label></div>' +
+    '<p><label>Описание при наведении на карте <select data-map-lines>' +
+    mapPlotOptions(V('mapPlotLines')) +
+    '</select></label></p>';
   const pack =
     '<h3>Каталог</h3><p>' +
     E($('edition').textContent) +

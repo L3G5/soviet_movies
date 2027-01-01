@@ -14,7 +14,7 @@ python3 tools/verify.py --expanded --site build/public --html build/expanded.htm
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/public
 ```
 
-Visit [localhost](http://localhost:8000/) or [a film card](http://localhost:8000/#film-1876). To work from one file, open `build/expanded.html` directly. `make check` builds both published sets, runs Python and Node tests and verifies the output. `python3 tools/site_zip.py` creates an open-only archive. Add `--expanded` to include the supplementary index.
+Visit [localhost](http://localhost:8000/). To work from one file, open `build/expanded.html` directly. `make check` builds both published sets, runs Python and Node tests and verifies the output. `python3 tools/site_zip.py` creates an open-only archive. Add `--expanded` to include the supplementary index.
 
 The expanded site uses [a separate index](extended/NOTICE.md) with titles, dates, available credits and references for the extra cards. It excludes the personal archive and plot text from third-party film guides. To restrict a standalone file to the open film records, run `make open` or these commands.
 
@@ -27,7 +27,7 @@ The open build reads `open/films.jsonl.gz`. All text, credits, links and the ide
 
 ### Illustrated map
 
-All builds include the [map](https://l3g5.github.io/soviet_movies/#map). It covers the 16,723 films with assigned coordinates in the expanded and personal editions, or the 8,734 records in the open edition. Review candidates appear in the table. Use a deep link such as [a section](https://l3g5.github.io/soviet_movies/#map/light) or [a film in the map reader](https://l3g5.github.io/soviet_movies/#map-747). The tabs remember open IDs for the current browser session. Use **Все в папку** to save them to your library.
+All builds include the [map](https://l3g5.github.io/soviet_movies/#map). It covers the 16,723 films with assigned coordinates in the expanded and personal editions, or the 8,734 records in the open edition. Review candidates appear in the table. For direct links, use `#map/<section-key>` for a section, `#map-<id>` for a film in the map reader or `#film-<id>` for a film in the table. The tabs remember open IDs for the current browser session. Use **Все в папку** to save them to your library.
 
 The hosted build emits same-origin WebP thumbnails under `pictures/`. Only the artwork and a small selection are precached along with the app and text. Other pictures are cached as you browse. The single-file build includes all thumbnails for that edition. The current expanded HTML is about 110 MB. Keep generated builds out of Git.
 
@@ -67,6 +67,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory build/personal-site
 * To access the personal catalogue from the hosted app on another device, privately transfer `build/personal.kino`. Choose the cloud button, **Загрузить файл .kino**, and confirm the count. The pack is kept in that browser's IndexedDB. Repeat for each device. The **Каталог** button switches back to a built-in catalogue while keeping the file. **Удалить файл .kino** in library settings removes it and keeps the library.
 * A personal catalogue and an open catalogue can share a library. A missing card keeps its entry and ID. Use the same dataset lineage so each film ID continues to mean the same film. Drive sync never uploads the catalogue pack.
 * An optional `data/restorations.jsonl` overlay supplies recovered descriptions. An edited JSONL value always wins over a stale patch. The [maintenance guide](HANDOFF.md) explains generation and limits.
-* With `data/evidence.jsonl` available, run `python3 tools/rebuild_db.py`, then `python3 tools/verify.py --db build/kino-sssr.sqlite` to check the derived FTS5 database. Use `python3 tools/search.py Люб --limit 5` for a local lookup or `python3 tools/export_sources.py --split` for coverage tables.
+* With `data/evidence.jsonl` available, run `python3 tools/rebuild_db.py`, then `python3 tools/verify.py --db build/kino-sssr.sqlite` to check the derived FTS5 database. Use `python3 tools/search.py "<query>" --limit 5` for a local lookup or `python3 tools/export_sources.py --split` for coverage tables.
 
 Only publish files whose rights you can verify. Keep personal inputs and caches outside the public checkout. The [project licence](../../LICENSE) covers the application code. [Vendor terms](src/vendor/LICENSES.txt), [open data terms](open/NOTICE.md), [supplementary index notices](extended/NOTICE.md) and [illustration terms](atlas/NOTICE.md) apply separately.

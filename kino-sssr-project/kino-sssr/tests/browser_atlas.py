@@ -16,15 +16,33 @@ def visible_photo(p, selector="#sheet .photo-frame img"):
     p.wait_for_function("sel => document.querySelector(sel)?.naturalWidth > 0", arg=selector)
 
 
-def point(p):
-    """A real visible point with a photo and plot, outside every label."""
-    return p.evaluate("""() => {
+def point(p, illustrated=True):
+    """Find a visible film dot outside the labels, with or without a picture."""
+    return p.evaluate("""illustrated => {
       const r = $('mapCanvas').getBoundingClientRect();
       const v = atlasMap.visible.find(({d,sx:x,sy:y}) =>
-        d.mapPoint[6] && d.hasPlot && x>150 && x<r.width*.57 && y>80 && y<r.height-90 &&
+        !!d.mapPoint[6]===illustrated && d.hasPlot && x>150 && x<r.width*.57 && y>80 && y<r.height-90 &&
         document.elementFromPoint(r.x+x,r.y+y)===$('mapCanvas') &&
         nearestMapPoint(Math.floor(x+r.x)-r.x,Math.floor(y+r.y)-r.y,9)?.d.id===d.id);
       return [v.sx+r.x, v.sy+r.y, v.d.id, v.d.title];
+    }""", illustrated)
+
+
+def plot_lines(p):
+    """Measure visible lines, including clipping by the edge of the map."""
+    expect(p.locator("#hintPlot")).to_be_visible()
+    assert p.evaluate("""() => {
+        const hint=$('mapHint'), rect=hint.getBoundingClientRect(), stage=$('mapStage').getBoundingClientRect();
+        return hint.scrollHeight<=hint.clientHeight+1 && rect.top>=stage.top && rect.bottom<=stage.bottom;
+    }""")
+    # WebKit rounds fractional line heights when painting. Measure a real line.
+    return p.locator("#hintPlot").evaluate("""plot => {
+        const sample = document.createElement('p');
+        sample.textContent = 'А';
+        plot.after(sample);
+        const line = sample.getBoundingClientRect().height;
+        sample.remove();
+        return Math.round(plot.getBoundingClientRect().height / line);
     }""")
 
 
@@ -51,8 +69,34 @@ def desktop(browser, url):
     x, y, film_id, name = point(p)
     p.mouse.move(x, y)
     expect(loc("#mapHint strong")).to_have_text(name)
-    expect(loc("#hintPlot")).to_be_visible()
+    size = loc("#mapPlotLines")
+    expect(size).to_have_value("4")
+    assert plot_lines(p) == 4
     visible_photo(p, "#mapHint img")
+    # A previous preview must leave no picture, credit or blank image area.
+    tx, ty, _, text_title = point(p, illustrated=False)
+    p.mouse.move(tx, ty)
+    expect(loc("#mapHint strong")).to_have_text(text_title)
+    expect(loc("#mapHint .hint-facts")).to_be_visible()
+    expect(loc("#mapHint img, #mapHint .hint-photo")).to_have_count(0)
+    assert plot_lines(p) == 4
+    for value in ["0", "1", "2", "8", "12", "max"]:
+        size.hover()
+        size.select_option(value)
+        p.mouse.move(tx, ty)
+        expect(loc("#mapHint .hint-facts")).to_be_visible()
+        expect(loc("#mapHint img, #mapHint .hint-photo")).to_have_count(0)
+        if value == "0":
+            expect(loc("#hintPlot")).to_have_count(0)
+        elif value == "max":
+            assert plot_lines(p) >= 12
+            assert len(loc("#hintPlot").text_content()) > 220
+        else:
+            assert plot_lines(p) == int(value)
+    p.mouse.move(x, y)
+    expect(loc("#mapHint strong")).to_have_text(name)
+    visible_photo(p, "#mapHint img")
+    assert plot_lines(p) > 4
     px, py = p.evaluate("id => {const p=atlasMap.index.get(id);return [p.sx,p.sy]}", film_id)
     p.mouse.wheel(0, -300)
     p.wait_for_function("atlasMap.zoom>1.4 && !atlasMap.frame")
@@ -144,6 +188,7 @@ def desktop(browser, url):
     expect(loc("#detailTitle")).to_have_text("Зеркало")
     p.reload()
     mapped(p)
+    expect(size).to_have_value("max")
     expect(loc("#detailTitle")).to_have_text("Зеркало")
     expect(loc("#tabCount")).to_have_text("3")
     loc('[data-atlas="tab-list"]').click()
@@ -250,8 +295,12 @@ def many_tabs(browser, url):
 def mobile(browser, url):
     p, errors = launch(browser, url, mobile=True)
     loc = p.locator
+    loc("#syncBtn").tap()
+    loc("#dialog [data-map-lines]").select_option("2")
+    p.keyboard.press("Escape")
     loc("#openAtlas").tap()
     mapped(p)
+    expect(loc("#mapPlotLines")).to_have_value("2")
     for w,h in [(320,568), (360,690), (844,390), (768,1024), (390,844)]:
         p.set_viewport_size({"width": w, "height": h})
         p.wait_for_function("!atlasMap.frame && atlasMap.w===innerWidth")

@@ -291,6 +291,12 @@ function changed(e) {
     return showDiary();
   }
   if (t.id === 'themeSelect') return chooseTheme(val);
+  if (t.hasAttribute('data-map-lines')) {
+    hideAtlasHint();
+    $('mapPlotLines').value = val;
+    if (!setLocal(mapPlotKey, val)) toast('Длина описания изменена только до обновления страницы.');
+    return;
+  }
   if (t.id === 'density') {
     edit({ 'pref:density': t.checked ? 'compact' : 'normal' }, { redraw: false });
     theme();
